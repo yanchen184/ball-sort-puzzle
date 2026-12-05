@@ -1,7 +1,17 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import './BallSortGame.css';
 import Tube from './Tube';
-import { generatePuzzle, isSolved, canMove, getHint, saveGame, loadGame } from '../utils/gameUtils';
+import {
+  generatePuzzle,
+  isSolved,
+  canMove,
+  getHint,
+  saveGame,
+  loadGame,
+  clearSavedGame,
+  loadHighScores,
+  saveHighScores,
+} from '../utils/gameUtils';
 
 // 遊戲版本
 const GAME_VERSION = 'v1.11.0';
@@ -37,62 +47,76 @@ const BallSortGame = () => {
   const [theme, setTheme] = useState('light'); // 新增主題切換
   const [highScores, setHighScores] = useState({}); // 儲存各難度的最佳成績
   
+  // 開始新遊戲
+  const startNewGame = useCallback((level) => {
+    const config = DIFFICULTY_LEVELS[level];
+    const newTubes = generatePuzzle(
+      config.tubes,
+      config.colors,
+      config.emptyTubes,
+      BALLS_PER_TUBE
+    );
+
+    setDifficulty(level);
+    setTubes(newTubes);
+    setSelectedTubeIndex(null);
+    setMoveCount(0);
+    setGameWon(false);
+    setMoves([]);
+    setShowHint(false);
+    setHint(null);
+    setGameTime(0);
+    setIsGameActive(true);
+  }, []);
+
   // 初始化遊戲
   useEffect(() => {
-    // 嘗試從本地存儲加載遊戲
-    const savedGame = loadGame();
-    const savedScores = localStorage.getItem('ballSortHighScores');
-    
-    if (savedScores) {
-      setHighScores(JSON.parse(savedScores));
-    }
-    
+    setHighScores(loadHighScores());
+
     // 載入之前保存的主題設置
     const savedTheme = localStorage.getItem('ballSortTheme');
     if (savedTheme) {
       setTheme(savedTheme);
     }
-    
-    if (savedGame) {
-      // 如果有保存的遊戲，詢問用戶是否要繼續
-      if (window.confirm('發現保存的遊戲進度，是否繼續？')) {
-        setTubes(savedGame.tubes);
-        setMoveCount(savedGame.moveCount);
-        setDifficulty(savedGame.difficulty);
-        setMoves(savedGame.moves || []);
-        setGameTime(savedGame.gameTime || 0);
-        setIsGameActive(true);
-        return;
-      }
+
+    const savedGame = loadGame();
+    const resumable = savedGame &&
+      DIFFICULTY_LEVELS[savedGame.difficulty] &&
+      !isSolved(savedGame.tubes);
+
+    if (savedGame && !resumable) {
+      clearSavedGame();
     }
-    
-    // 否則，開始新遊戲
-    startNewGame();
-  }, []);
-  
+
+    if (resumable && window.confirm('發現保存的遊戲進度，是否繼續？')) {
+      setTubes(savedGame.tubes);
+      setMoveCount(savedGame.moveCount);
+      setDifficulty(savedGame.difficulty);
+      setMoves(savedGame.moves || []);
+      setGameTime(savedGame.gameTime || 0);
+      setIsGameActive(true);
+      return;
+    }
+
+    startNewGame(DEFAULT_DIFFICULTY);
+  }, [startNewGame]);
+
   // 主題變更時應用到 body
   useEffect(() => {
     document.body.className = theme;
     localStorage.setItem('ballSortTheme', theme);
   }, [theme]);
-  
-  // 當難度變更時，開始新遊戲
-  useEffect(() => {
-    if (tubes.length > 0) { // 避免初始化時重複觸發
-      startNewGame();
-    }
-  }, [difficulty]);
 
   // 遊戲計時器
   useEffect(() => {
     let timer = null;
-    
+
     if (isGameActive && !gameWon) {
       timer = setInterval(() => {
         setGameTime(prevTime => prevTime + 1);
       }, 1000);
     }
-    
+
     return () => {
       if (timer) clearInterval(timer);
     };
@@ -112,44 +136,21 @@ const BallSortGame = () => {
     }
   }, [tubes, moveCount, difficulty, moves, gameTime, isGameActive]);
 
-  // 開始新遊戲
-  const startNewGame = () => {
-    const config = DIFFICULTY_LEVELS[difficulty];
-    const newTubes = generatePuzzle(
-      config.tubes,
-      config.colors,
-      config.emptyTubes,
-      BALLS_PER_TUBE
-    );
-    
-    setTubes(newTubes);
-    setSelectedTubeIndex(null);
-    setMoveCount(0);
-    setGameWon(false);
-    setMoves([]);
-    setShowHint(false);
-    setHint(null);
-    setGameTime(0);
-    setIsGameActive(true);
-  };
+  // 完成遊戲：停止計時、清除進度、更新最佳成績
+  const finishGame = (finalMoveCount) => {
+    setGameWon(true);
+    setIsGameActive(false);
+    clearSavedGame();
 
-  // 檢查遊戲是否獲勝
-  useEffect(() => {
-    if (tubes.length > 0 && isSolved(tubes)) {
-      setGameWon(true);
-      setIsGameActive(false);
-      
-      // 儲存最佳成績
-      if (highScores[difficulty] === undefined || 
-          moveCount < highScores[difficulty].moves || 
-          (moveCount === highScores[difficulty].moves && gameTime < highScores[difficulty].time)) {
-        const newHighScores = {...highScores};
-        newHighScores[difficulty] = { moves: moveCount, time: gameTime };
-        setHighScores(newHighScores);
-        localStorage.setItem('ballSortHighScores', JSON.stringify(newHighScores));
-      }
+    const best = highScores[difficulty];
+    if (best === undefined ||
+        finalMoveCount < best.moves ||
+        (finalMoveCount === best.moves && gameTime < best.time)) {
+      const newHighScores = { ...highScores, [difficulty]: { moves: finalMoveCount, time: gameTime } };
+      setHighScores(newHighScores);
+      saveHighScores(newHighScores);
     }
-  }, [tubes]);
+  };
 
   // 選擇試管
   const handleTubeClick = (index) => {
@@ -190,6 +191,10 @@ const BallSortGame = () => {
           // 更新狀態
           setTubes(newTubes);
           setMoveCount(moveCount + 1);
+
+          if (isSolved(newTubes)) {
+            finishGame(moveCount + 1);
+          }
         }
         
         // 無論移動是否成功，都清除選中狀態
@@ -230,7 +235,7 @@ const BallSortGame = () => {
         return;
       }
     }
-    setDifficulty(newDifficulty);
+    startNewGame(newDifficulty);
   };
   
   // 切換主題
@@ -287,8 +292,7 @@ const BallSortGame = () => {
 
   // 關閉獲勝訊息
   const closeWinMessage = () => {
-    setGameWon(false);
-    startNewGame();
+    startNewGame(difficulty);
   };
 
   // 將試管分成兩行
@@ -387,7 +391,7 @@ const BallSortGame = () => {
       </div>
       
       <div className="game-controls">
-        <button onClick={startNewGame}>重新開始</button>
+        <button onClick={() => startNewGame(difficulty)}>重新開始</button>
         <button onClick={undoMove} disabled={moves.length === 0}>
           撤銷
         </button>

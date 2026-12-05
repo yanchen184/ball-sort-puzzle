@@ -209,19 +209,111 @@ export const getHint = (tubes) => {
   return null;
 };
 
+const SAVE_KEY = 'ballSortGame';
+const HIGH_SCORES_KEY = 'ballSortHighScores';
+const MAX_BALLS_PER_TUBE = 4;
+
+const isNonNegativeInteger = (value) => Number.isInteger(value) && value >= 0;
+
+const isValidTubes = (tubes) =>
+  Array.isArray(tubes) &&
+  tubes.length > 0 &&
+  tubes.every((tube) =>
+    Array.isArray(tube) &&
+    tube.length <= MAX_BALLS_PER_TUBE &&
+    tube.every((ball) => typeof ball === 'string')
+  );
+
+const isValidMove = (move, tubeCount) =>
+  move !== null &&
+  typeof move === 'object' &&
+  isNonNegativeInteger(move.from) && move.from < tubeCount &&
+  isNonNegativeInteger(move.to) && move.to < tubeCount;
+
+const isValidGameState = (state) =>
+  state !== null &&
+  typeof state === 'object' &&
+  isValidTubes(state.tubes) &&
+  isNonNegativeInteger(state.moveCount) &&
+  typeof state.difficulty === 'string' &&
+  (state.moves === undefined ||
+    (Array.isArray(state.moves) && state.moves.every((move) => isValidMove(move, state.tubes.length)))) &&
+  (state.gameTime === undefined || isNonNegativeInteger(state.gameTime));
+
+const readJson = (key) => {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw === null ? null : JSON.parse(raw);
+  } catch {
+    return undefined;
+  }
+};
+
+const removeKey = (key) => {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    // 存儲不可用時沒有可清除的內容
+  }
+};
+
 /**
  * 保存遊戲狀態到本地存儲
  * @param {Object} gameState - 遊戲狀態
  */
 export const saveGame = (gameState) => {
-  localStorage.setItem('ballSortGame', JSON.stringify(gameState));
+  localStorage.setItem(SAVE_KEY, JSON.stringify(gameState));
 };
 
 /**
- * 從本地存儲加載遊戲狀態
- * @returns {Object|null} - 加載的遊戲狀態，或如果沒有保存的狀態則為 null
+ * 清除本地存儲中的遊戲進度
+ */
+export const clearSavedGame = () => {
+  removeKey(SAVE_KEY);
+};
+
+/**
+ * 從本地存儲加載遊戲狀態；內容無法解析或格式不符時清除存檔並回傳 null
+ * @returns {Object|null}
  */
 export const loadGame = () => {
-  const savedGame = localStorage.getItem('ballSortGame');
-  return savedGame ? JSON.parse(savedGame) : null;
+  const state = readJson(SAVE_KEY);
+  if (state === null) return null;
+  if (!isValidGameState(state)) {
+    clearSavedGame();
+    return null;
+  }
+  return state;
+};
+
+/**
+ * 從本地存儲加載最佳成績；內容無法解析或格式不符時清除並回傳空物件
+ * @returns {Object<string, {moves: number, time: number}>}
+ */
+export const loadHighScores = () => {
+  const scores = readJson(HIGH_SCORES_KEY);
+  if (scores === null) return {};
+  const valid =
+    scores !== null &&
+    typeof scores === 'object' &&
+    !Array.isArray(scores) &&
+    Object.values(scores).every((score) =>
+      score !== null &&
+      typeof score === 'object' &&
+      isNonNegativeInteger(score.moves) &&
+      isNonNegativeInteger(score.time)
+    );
+  if (!valid) {
+    removeKey(HIGH_SCORES_KEY);
+    return {};
+  }
+  return scores;
+};
+
+/**
+ * 保存最佳成績
+ * @param {Object<string, {moves: number, time: number}>} scores
+ */
+export const saveHighScores = (scores) => {
+  localStorage.setItem(HIGH_SCORES_KEY, JSON.stringify(scores));
 };

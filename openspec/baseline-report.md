@@ -4,6 +4,32 @@
 
 **查過的位置都沒有可用的線上版。目前程式可以建置並玩到結算，但簡單以外的難度無法接續進度。最後部署的 v2 一開就是空白頁，而且 main 沒有它的原始碼。**
 
+## 2026-12-06 修正
+
+已修正：非簡單難度接續（PLAY-G1）、存檔損壞時空白頁（PLAY-G2）、完成的局仍留在存檔（PLAY-G3）、Windows 預設 shell 無法建置、ESLint 警告、缺少圖示檔。內容見 `changes/archive/2026-12-06-fix-resume-save-and-build/`。
+
+| 檢查 | 結果 |
+|---|---|
+| 自動測試 | ✅ 38 條通過；新增的 13 條中有 11 條在修正前的程式上失敗 |
+| `CI=true npm run build`（Git Bash、Windows PowerShell） | ✅ `Compiled successfully.` |
+| 瀏覽器：桌面 1280px，中等難度玩到一半、重新整理接續、完成 | ✅ 接續後難度、步數、盤面一致；完成後存檔已清除，重新整理不再詢問 |
+| 瀏覽器：手機 375px 觸控，同上 | ✅ 同上，沒有橫向捲動 |
+| 瀏覽器：存檔改成 `{bad` 後重新整理 | ✅ 不詢問接續，開簡單難度新局，沒有頁面錯誤 |
+
+v2.0.3 的白屏沒有在 v2 程式上修；v2 的原始碼不在 repo。合併後 `deploy.yml` 會以 v1.11.0 加上這次修正覆蓋 `gh-pages`。改用 v1 或修 v2 仍待決（見下方「待決」）。
+
+保全：以下 annotated tag 已推上 origin，推送時沒有觸發 workflow。
+
+| tag | commit |
+|---|---|
+| `backup/20261206/gh-pages` | `22a1f8d`（v2.0.3 部署檔） |
+| `backup/20261206/main` | `26b9d89` |
+| `backup/20261206/v1.9.0-update` | `ec05a24` |
+| `backup/20261206/v1.10.0-update` | `4e6a286` |
+| `backup/20261206/v1.11.0-update` | `ddbae3f` |
+
+以下為 2026-12-05 的基線紀錄。
+
 ## 來源與部署
 
 | 項目 | 結果 |
@@ -63,12 +89,12 @@
 
 ## 重跑
 
-在 Git Bash 執行：
+在 Git Bash 執行（2026-12-06 起）：
 
 ```bash
-npm install --no-package-lock --no-save --no-audit --no-fund
-CI=true npm test
-npm run build --script-shell=bash
+npm ci
+CI=true npm test -- --watchAll=false
+CI=true npm run build
 npx -y @fission-ai/openspec@2.3.0 validate --specs --strict --no-interactive
 ```
 
@@ -76,7 +102,7 @@ npx -y @fission-ai/openspec@2.3.0 validate --specs --strict --no-interactive
 
 - 遊戲不連後端，測試與本機遊玩都不會寫入正式資料。
 - `npm run deploy` 會發佈到 `gh-pages`。
-- push 到 `main` 且建置成功，會以 v1.11.0 覆蓋 `gh-pages` 的 v2。合併前先備份 `22a1f8d`。
+- push 到 `main` 且測試、建置成功，會以 v1.11.0 覆蓋 `gh-pages` 的 v2。`22a1f8d` 已保存在 tag `backup/20261206/gh-pages`。
 
 本次未附資料庫截圖，原因：本專案沒有資料庫。
 

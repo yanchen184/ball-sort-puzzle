@@ -86,27 +86,77 @@ test('PLAY-8 沒有合法移動時按提示會跳出說明', () => {
   expect(window.alert).toHaveBeenCalledWith(expect.stringContaining('死局'));
 });
 
-test('PLAY-G1 缺口：非簡單難度選擇繼續，進度仍被新局取代', () => {
-  resume({ difficulty: 'MEDIUM', moveCount: 7 });
+test('PLAY-9 非簡單難度選擇繼續，保留難度、步數與盤面', () => {
+  resume({ difficulty: 'MEDIUM', moveCount: 7, gameTime: 42 });
   expect(screen.getByText('難度: 中等')).toBeInTheDocument();
+  expect(screen.getByText('步數: 7')).toBeInTheDocument();
+  expect(screen.getByText('時間: 0:42')).toBeInTheDocument();
+  expect(saved()).toMatchObject({ difficulty: 'MEDIUM', moveCount: 7, tubes: NEAR_WIN });
+});
+
+test('PLAY-10 接續非簡單難度後可以完成並記到該難度', () => {
+  resume({ difficulty: 'HARD', moveCount: 7 });
+  moveBall(0, 1);
+  expect(screen.getByText(/恭喜！你完成了遊戲/)).toBeInTheDocument();
+  expect(JSON.parse(localStorage.getItem('ballSortHighScores'))).toEqual({ HARD: { moves: 8, time: 0 } });
+});
+
+test('PLAY-11 拒絕接續時開始簡單難度新局', () => {
+  window.confirm.mockReturnValue(false);
+  resume({ difficulty: 'MEDIUM', moveCount: 7 });
+  expect(screen.getByText('難度: 簡單')).toBeInTheDocument();
   expect(screen.getByText('步數: 0')).toBeInTheDocument();
-  expect(saved().tubes).not.toEqual(NEAR_WIN);
+  expect(document.querySelectorAll('.tube')).toHaveLength(9);
 });
 
-test('PLAY-G2 缺口：存檔損壞時無法開啟遊戲', () => {
-  jest.spyOn(console, 'error').mockImplementation(() => {});
-  localStorage.setItem('ballSortGame', '{bad');
-  expect(() => render(<BallSortGame />)).toThrow(SyntaxError);
+test('PLAY-12 換難度直接開新局，盤面符合新難度', () => {
+  render(<BallSortGame />);
+  fireEvent.change(screen.getByRole('combobox'), { target: { value: 'HARD' } });
+  expect(screen.getByText('難度: 困難')).toBeInTheDocument();
+  expect(document.querySelectorAll('.tube')).toHaveLength(11);
+  expect(saved().difficulty).toBe('HARD');
 });
 
-test('PLAY-G3 缺口：完成後重新進入，仍詢問是否繼續並再次顯示結算', () => {
+test.each([
+  ['無法解析的 JSON', '{bad'],
+  ['不是物件', '42'],
+  ['tubes 不是陣列', JSON.stringify({ tubes: 'x', moveCount: 0, difficulty: 'EASY' })],
+  ['步數為負', JSON.stringify({ tubes: NEAR_WIN, moveCount: -1, difficulty: 'EASY' })],
+  ['未知難度', JSON.stringify({ tubes: NEAR_WIN, moveCount: 0, difficulty: 'LEGEND' })],
+  ['撤銷紀錄指向不存在的管', JSON.stringify({ tubes: NEAR_WIN, moveCount: 1, difficulty: 'EASY', moves: [{ from: 0, to: 9 }] })],
+])('PLAY-13 存檔損壞（%s）時清除存檔並開新局，不詢問接續', (_label, raw) => {
+  localStorage.setItem('ballSortGame', raw);
+  render(<BallSortGame />);
+  expect(window.confirm).not.toHaveBeenCalled();
+  expect(screen.getByText('難度: 簡單')).toBeInTheDocument();
+  expect(document.querySelectorAll('.tube')).toHaveLength(9);
+  expect(saved().moveCount).toBe(0);
+});
+
+test('PLAY-14 最佳成績損壞時忽略並可重新記錄', () => {
+  localStorage.setItem('ballSortHighScores', '{bad');
+  resume();
+  moveBall(0, 1);
+  expect(JSON.parse(localStorage.getItem('ballSortHighScores'))).toEqual({ EASY: { moves: 1, time: 0 } });
+});
+
+test('PLAY-15 完成後清除進度，重新進入不再詢問接續', () => {
   const { unmount } = resume();
   moveBall(0, 1);
+  expect(localStorage.getItem('ballSortGame')).toBeNull();
   unmount();
   window.confirm.mockClear();
   render(<BallSortGame />);
-  expect(window.confirm).toHaveBeenCalledWith('發現保存的遊戲進度，是否繼續？');
-  expect(screen.getByText(/恭喜！你完成了遊戲/)).toBeInTheDocument();
+  expect(window.confirm).not.toHaveBeenCalled();
+  expect(screen.queryByText(/恭喜！你完成了遊戲/)).toBeNull();
+  expect(screen.getByText('步數: 0')).toBeInTheDocument();
+});
+
+test('PLAY-16 舊版留下已完成的存檔時直接開新局', () => {
+  resume({ tubes: [[R, R, R, R], [G, G, G, G], []], moveCount: 5 });
+  expect(window.confirm).not.toHaveBeenCalled();
+  expect(screen.queryByText(/恭喜！你完成了遊戲/)).toBeNull();
+  expect(screen.getByText('步數: 0')).toBeInTheDocument();
 });
 
 test('PLAY-G4 缺口：平紀錄也顯示新記錄', () => {
