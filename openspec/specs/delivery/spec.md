@@ -49,7 +49,7 @@
 
 | 條件 | 證據 | 狀態 |
 |---|---|---|
-| 部署條件、PR 檢查 | `.github/workflows/deploy.yml`、`ci.yml` | `ci.yml` 以 PR 檢查結果為準；`deploy.yml` 只讀設定，未觸發 |
+| 部署條件、PR 檢查 | `.github/workflows/deploy.yml`、`ci.yml`；PR #4 的 `ci.yml`（Ubuntu、Node 24）執行 `npm ci`、38 條測試、`CI=true npm run build` | `ci.yml` 通過；`deploy.yml` 只讀設定，未觸發 |
 | 乾淨建置 | 2026-12-06 在 Git Bash 與 Windows PowerShell 執行 `CI=true npm run build`，本機 Node 24 | 通過 |
 | 公開網址、部署檔 | 2026-12-05 實際執行 | 缺口已重現 |
 
