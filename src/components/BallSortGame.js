@@ -46,6 +46,7 @@ const BallSortGame = () => {
   const [isGameActive, setIsGameActive] = useState(false);
   const [theme, setTheme] = useState('light'); // 新增主題切換
   const [highScores, setHighScores] = useState({}); // 儲存各難度的最佳成績
+  const [isNewRecord, setIsNewRecord] = useState(false);
   
   // 開始新遊戲
   const startNewGame = useCallback((level) => {
@@ -62,6 +63,7 @@ const BallSortGame = () => {
     setSelectedTubeIndex(null);
     setMoveCount(0);
     setGameWon(false);
+    setIsNewRecord(false);
     setMoves([]);
     setShowHint(false);
     setHint(null);
@@ -143,9 +145,11 @@ const BallSortGame = () => {
     clearSavedGame();
 
     const best = highScores[difficulty];
-    if (best === undefined ||
-        finalMoveCount < best.moves ||
-        (finalMoveCount === best.moves && gameTime < best.time)) {
+    const isRecord = best === undefined ||
+      finalMoveCount < best.moves ||
+      (finalMoveCount === best.moves && gameTime < best.time);
+    setIsNewRecord(isRecord);
+    if (isRecord) {
       const newHighScores = { ...highScores, [difficulty]: { moves: finalMoveCount, time: gameTime } };
       setHighScores(newHighScores);
       saveHighScores(newHighScores);
@@ -223,6 +227,8 @@ const BallSortGame = () => {
       setMoves(moves.slice(0, -1));
       setMoveCount(moveCount - 1);
       setSelectedTubeIndex(null);
+      setShowHint(false);
+      setHint(null);
       setGameWon(false);
       setIsGameActive(true);
     }
@@ -406,9 +412,7 @@ const BallSortGame = () => {
           <div>難度: {getDifficultyName(difficulty)}</div>
           <div>移動次數: {moveCount} 步</div>
           <div>用時: {formatTime(gameTime)}</div>
-          {highScore && moveCount <= highScore.moves && gameTime <= highScores[difficulty].time && (
-            <div className="new-record">🏆 新記錄！</div>
-          )}
+          {isNewRecord && <div className="new-record">🏆 新記錄！</div>}
           <button className="close-win-btn" onClick={closeWinMessage}>繼續遊戲</button>
         </div>
       )}

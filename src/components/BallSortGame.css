@@ -1,8 +1,14 @@
+.ball-sort-game,
+.tubes-container,
+.tubes-row {
+  box-sizing: border-box;
+}
+
 .ball-sort-game {
   display: flex;
   flex-direction: column;
   align-items: center;
-  max-width: 1200px;
+  max-width: min(1200px, 100%);
   margin: 0 auto;
   padding: 20px;
   background-color: #f9f9f9;
@@ -162,7 +168,6 @@
   align-items: flex-start;
   gap: 8px;
   width: 100%;
-  overflow-x: auto; /* 允許水平滾動 */
   padding: 5px 0;
 }
 

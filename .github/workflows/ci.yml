@@ -26,3 +26,9 @@ jobs:
       - run: npm run build
         env:
           CI: true
+
+      - run: npx playwright install --with-deps chromium
+
+      - run: npm run test:e2e
+        env:
+          CI: true

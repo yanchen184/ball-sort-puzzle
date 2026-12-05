@@ -159,20 +159,28 @@ test('PLAY-16 舊版留下已完成的存檔時直接開新局', () => {
   expect(screen.getByText('步數: 0')).toBeInTheDocument();
 });
 
-test('PLAY-G4 缺口：平紀錄也顯示新記錄', () => {
-  localStorage.setItem('ballSortHighScores', JSON.stringify({ EASY: { moves: 1, time: 0 } }));
-  resume();
+test.each([
+  ['沒有紀錄', true, undefined],
+  ['步數較少', true, { moves: 2, time: 0 }],
+  ['步數相同、時間較短', true, { moves: 1, time: 5 }],
+  ['步數與時間都相同', false, { moves: 1, time: 3 }],
+  ['步數相同、時間較長', false, { moves: 1, time: 1 }],
+  ['步數較多', false, { moves: 0, time: 9 }],
+])('PLAY-17 以 3 秒 1 步完成，最佳成績%s時，新記錄=%s，與存檔是否更新一致', (_label, isRecord, best) => {
+  if (best) localStorage.setItem('ballSortHighScores', JSON.stringify({ EASY: best }));
+  resume({ gameTime: 3 });
   moveBall(0, 1);
-  expect(screen.getByText(/新記錄/)).toBeInTheDocument();
+  expect(screen.getByText(/恭喜！你完成了遊戲/)).toBeInTheDocument();
+  expect(screen.queryByText(/新記錄/) !== null).toBe(isRecord);
+  const stored = JSON.parse(localStorage.getItem('ballSortHighScores')).EASY;
+  expect(stored).toEqual(isRecord ? { moves: 1, time: 3 } : best);
 });
 
-test('PLAY-G5 缺口：撤銷後提示仍停在舊盤面', () => {
+test('PLAY-18 按提示後撤銷，清除舊盤面的提示', () => {
   resume();
   moveBall(0, 3);
   fireEvent.click(screen.getByText('提示'));
-  const hinted = () => [...document.querySelectorAll('.tube')].map((item) => item.classList.contains('hinted'));
-  const before = hinted();
+  expect(document.querySelectorAll('.tube.hinted').length).toBeGreaterThan(0);
   fireEvent.click(screen.getByText('撤銷'));
-  expect(before).toContain(true);
-  expect(hinted()).toEqual(before);
+  expect(document.querySelectorAll('.tube.hinted')).toHaveLength(0);
 });

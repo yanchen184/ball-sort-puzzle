@@ -3,6 +3,8 @@
   width: 60px;
   height: 240px;
   margin: 6px; /* 從 8px 減小為 6px 以使管子排列更密集 */
+  flex: 0 1 auto;
+  min-width: 0;
   cursor: pointer;
   transition: transform 0.2s, box-shadow 0.3s;
   display: flex;
@@ -228,4 +230,20 @@
   .ball {
     border-width: 1px;
   }
+}
+
+/* 一行管子放不下時管子會縮窄，球與底座跟著管寬縮小 */
+.tube-bottom {
+  max-width: 100%;
+}
+
+.ball,
+.empty-space {
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+}
+
+.ball {
+  max-width: calc(100% - 2px);
 }
