@@ -3,6 +3,8 @@ const { test, expect } = require('@playwright/test');
 const DIFFICULTIES = ['BEGINNER', 'EASY', 'MEDIUM', 'HARD', 'EXPERT', 'MASTER', 'INSANE', 'NIGHTMARE'];
 const NARROW_WIDTHS = [320, 375, 414];
 const MIN_TOUCH_WIDTH = 44;
+// Firefox 不支援 isMobile
+const mobileUnlessFirefox = async ({ browserName }, use) => use(browserName !== 'firefox');
 
 const measureOverflow = (page) => page.evaluate((MIN_TOUCH_WIDTH) => {
   const viewport = document.documentElement.clientWidth;
@@ -31,7 +33,7 @@ for (const width of NARROW_WIDTHS) {
       await page.selectOption('select', level);
       await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('ballSortGame')).difficulty)).toBe(level);
       const result = await measureOverflow(page);
-      expect({ level, ...result }).toMatchObject({ level, scrollWidth: width, outside: 0, clipped: 0, narrow: 0 });
+      expect({ level, ...result }).toMatchObject({ level, scrollWidth: result.viewport, outside: 0, clipped: 0, narrow: 0 });
     }
   });
 }
@@ -65,7 +67,7 @@ test('PLAY-22 桌面 1280px 各難度維持兩行，換難度來回不改變行�
 });
 
 test.describe('320px 手機觸控', () => {
-  test.use({ viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true });
+  test.use({ viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: mobileUnlessFirefox });
 
   test('PLAY-23 噩夢難度完成後遮罩蓋滿整個畫面，結算訊息在畫面內，按繼續遊戲開新局', async ({ page }) => {
     await seedSave(page, nightmareNearWin());
@@ -91,7 +93,7 @@ test.describe('320px 手機觸控', () => {
 });
 
 test.describe('375px 手機觸控', () => {
-  test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+  test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: mobileUnlessFirefox });
 
   test('PLAY-20 噩夢難度接續後提示、撤銷再完成，結算在畫面內且首次完成顯示新記錄', async ({ page }) => {
     await seedSave(page, nightmareNearWin());
@@ -117,5 +119,40 @@ test.describe('375px 手機觸控', () => {
     await expect(win).toBeInViewport({ ratio: 1 });
     await expect(win.getByText('新記錄')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
+  });
+});
+
+test.describe('320×568 手機觸控', () => {
+  test.use({ viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: mobileUnlessFirefox });
+
+  test('PLAY-24 噩夢難度三行時，操作按鈕不必捲動就在畫面內；捲到底時按鈕不遮住最後一行管子', async ({ page }) => {
+    await page.goto('./');
+    await page.locator('.tube').first().waitFor();
+    const headerOverlap = await page.evaluate(() => {
+      const toggle = document.querySelector('.theme-toggle').getBoundingClientRect();
+      const version = document.querySelector('.game-version').getBoundingClientRect();
+      return version.right > toggle.left;
+    });
+    expect(headerOverlap).toBe(false);
+    await page.selectOption('select', 'NIGHTMARE');
+    await expect.poll(() => rowSizes(page)).toEqual([6, 6, 5]);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    for (const name of ['重新開始', '撤銷', '提示']) {
+      await expect(page.getByRole('button', { name })).toBeInViewport({ ratio: 1 });
+    }
+
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const lastTube = page.locator('.tube').last();
+    const covered = await lastTube.evaluate((tube) => {
+      const tubeBox = tube.getBoundingClientRect();
+      const bar = document.querySelector('.game-controls').getBoundingClientRect();
+      return tubeBox.bottom > bar.top;
+    });
+    expect(covered).toBe(false);
+    const hitsTube = await lastTube.evaluate((tube) => {
+      const box = tube.getBoundingClientRect();
+      return tube.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2));
+    });
+    expect(hitsTube).toBe(true);
   });
 });

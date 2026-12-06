@@ -2,7 +2,7 @@
 
 ## Purpose
 
-玩家在畫面上的操作、存檔與結算。程式基準為 `26b9d89`（v1.11.0），加上 2026-12-06 的修正 `fix-resume-save-and-build`、`fix-narrow-layout-record-hint`。本檔描述目前行為；名稱以「缺口」開頭的需求是已知錯誤，不是目標，修正時應改寫。
+玩家在畫面上的操作、存檔與結算。程式基準為 `26b9d89`（v1.11.0），加上 2026-12-06 的修正 `fix-resume-save-and-build`、`fix-narrow-layout-record-hint`、`fix-touch-target-win-overlay`、`fix-controls-theme-deploy-guard`。本檔描述目前行為；名稱以「缺口」開頭的需求是已知錯誤，不是目標，修正時應改寫。
 
 ## Requirements
 
@@ -119,6 +119,35 @@
 - **WHEN** 320px 寬的觸控裝置接續噩夢難度的存檔並走完最後一步
 - **THEN** 畫面四角都是遮罩，結算訊息完整在畫面內；按「繼續遊戲」後遮罩消失，開始十七支管的新局
 
+### Requirement: 操作按鈕固定在畫面下方
+「重新開始」「撤銷」「提示」按鈕列 SHALL 固定在畫面底部，不必捲動就看得到；捲到底時按鈕列不遮住最後一行管子。
+
+#### Scenario: 320px 噩夢難度（PLAY-24）
+- **WHEN** 320×568 的觸控裝置選擇噩夢難度（三行，6、6、5 支）
+- **THEN** 不捲動時三個按鈕完整在畫面內；捲到底時最後一支管的下緣不低於按鈕列上緣，點管子中心打到該管
+
+### Requirement: 主題
+遊戲 SHALL 提供淺色與深色主題，按右上角按鈕切換，並記住上次的選擇。主題按鈕不與標題的版本號重疊。
+
+#### Scenario: 重新進入沿用深色（PLAY-25）
+- **WHEN** 上次選了深色主題，以 React StrictMode 重新開啟
+- **THEN** 頁面是深色，按鈕顯示「切換到淺色模式」
+
+#### Scenario: 320px 標題（PLAY-24）
+- **WHEN** 320×568 的觸控裝置開啟遊戲
+- **THEN** 版本號右緣不超過主題按鈕左緣
+
+### Requirement: 跨瀏覽器完整流程
+桌面與手機的 Chromium、Firefox、WebKit SHALL 都能從開局走到結算，過程沒有頁面錯誤，也不需橫向捲動。
+
+#### Scenario: 新玩家（FLOW-1）
+- **WHEN** 首次開啟，切換深色、改入門難度，按「提示」並照提示走一步，撤銷，再走一步，換難度時按取消，重新整理並選擇繼續，最後按「重新開始」
+- **THEN** 每一步的步數、難度、盤面與存檔一致；重新整理後保留步數、難度、盤面與深色主題；重新開始後步數為零、「撤銷」不能按
+
+#### Scenario: 接續殘局到結算（FLOW-2）
+- **WHEN** 接續入門難度、差三步完成的存檔，走完三步，再按「繼續遊戲」
+- **THEN** 結算訊息完整在畫面內，顯示「移動次數: 3 步」與「新記錄」，「提示」不能按，存檔已清除；繼續後步數為零並顯示最佳 3 步
+
 ## Evidence and limits
 
 | 條件 | 證據 | 狀態 |
@@ -130,9 +159,14 @@
 | PLAY-19（44px 下限）、PLAY-22、PLAY-23 | `e2e/layout.spec.js`（Playwright，Chromium） | 通過；在修正前的建置上 PLAY-19 每個寬度有 7 支管窄於 44px，PLAY-23 四角都不是遮罩；PLAY-22 修正前後都通過 |
 | PLAY-9、PLAY-13、PLAY-15 | 2026-12-06 在 Chromium 操作本機建置：桌面 1280px 用滑鼠、手機 375px 用觸控，中等難度玩到一半、重新整理接續、玩到結算；存檔改成 `{bad` 後重新整理 | 與測試結果相同 |
 | 版面寬度 | 2026-12-06 在 Chromium 觸控模擬量測本機建置的 320、375、414、600、768、800、1024、1280px，並截圖 | 各難度頁寬等於畫面寬、管寬不小於 44px；320px 寬噩夢難度三行（6、6、5）；768px 以上各難度兩行，管寬與面板寬與修正前相同 |
+| PLAY-24 | `e2e/layout.spec.js`（Playwright，桌面 Chromium、Firefox、WebKit 的觸控模擬） | 通過；在修正前的 CSS 上失敗：320×568 噩夢難度按鈕列下緣 895px；標題沒有右側留白時版本號右緣 276.9px、主題按鈕左緣 262.5px |
+| PLAY-25 | `src/__tests__/BallSortGame.test.js` | 通過；在修正前的程式上失敗 |
+| FLOW-1、FLOW-2 | `e2e/flow.spec.js`（Playwright 開發伺服器；桌面 Chromium、Firefox、WebKit，手機 Pixel 7、iPhone 13、Firefox 375×667 觸控） | 六個專案都通過；桌面 Firefox 的 FLOW-1 在修正前的 CSS 上失敗：主題按鈕點不到 |
+| PLAY-19～PLAY-23 | `e2e/layout.spec.js`（Playwright，桌面 Chromium、Firefox、WebKit） | 三種瀏覽器都通過 |
 | 結算遮罩 | 2026-12-06 在 Chromium 完成噩夢難度：320px 觸控淺色、深色，1280px 滑鼠，並截圖 | 四角與上方都是遮罩，結算訊息在畫面內，按「繼續遊戲」開新局，沒有頁面錯誤 |
 
 讀碼得出、未實測：
 
 - 「重新開始」不詢問就換成新題，不是重玩同一題。
 - 完成後按「撤銷」會回到遊戲中；只確認過按鈕可以按。
+- 瀏覽器測試用 Playwright 內建的 Chromium、Firefox、WebKit 與裝置模擬，未在實體手機與 Safari 上執行。

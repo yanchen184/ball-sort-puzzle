@@ -46,7 +46,7 @@ const BallSortGame = () => {
   const [hint, setHint] = useState(null);
   const [gameTime, setGameTime] = useState(0);
   const [isGameActive, setIsGameActive] = useState(false);
-  const [theme, setTheme] = useState('light'); // 新增主題切換
+  const [theme, setTheme] = useState(() => localStorage.getItem('ballSortTheme') || 'light');
   const [highScores, setHighScores] = useState({}); // 儲存各難度的最佳成績
   const [isNewRecord, setIsNewRecord] = useState(false);
   const frameRef = useRef(null);
@@ -78,12 +78,6 @@ const BallSortGame = () => {
   // 初始化遊戲
   useEffect(() => {
     setHighScores(loadHighScores());
-
-    // 載入之前保存的主題設置
-    const savedTheme = localStorage.getItem('ballSortTheme');
-    if (savedTheme) {
-      setTheme(savedTheme);
-    }
 
     const savedGame = loadGame();
     const resumable = savedGame &&

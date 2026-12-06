@@ -1,9 +1,11 @@
 name: Deploy to GitHub Pages
 
 on:
-  push:
-    branches:
-      - main
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 輸入 overwrite-gh-pages 才會以所選分支的建置覆蓋整個 gh-pages
+        required: true
 
 permissions:
   contents: write
@@ -13,6 +15,7 @@ concurrency:
 
 jobs:
   build-and-deploy:
+    if: inputs.confirm == 'overwrite-gh-pages'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

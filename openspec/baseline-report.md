@@ -36,7 +36,17 @@
 | 瀏覽器：768px 以上 | ✅ 各難度兩行，管寬、面板寬與修正前相同；換難度來回行數不變 |
 | 瀏覽器：完成噩夢難度（320px 觸控淺色、深色，1280px） | ✅ 遮罩蓋滿畫面四角；修正前四角都看得到遊戲畫面、未變暗 |
 
-v2.0.3 的白屏沒有在 v2 程式上修；v2 的原始碼不在 repo。合併後 `deploy.yml` 會以 v1.11.0 加上這次修正覆蓋 `gh-pages`。改用 v1 或修 v2 仍待決（見下方「待決」）。
+第四批修正：按鈕列要捲動才看得到、桌面 Firefox 點不到主題按鈕、開發伺服器重新整理後深色主題變回淺色、合併到 main 會自動覆蓋 v2、320px 寬時主題按鈕蓋住版本號。內容見 `changes/archive/2026-12-06-fix-controls-theme-deploy-guard/`。
+
+| 檢查 | 結果 |
+|---|---|
+| 單元測試 | ✅ 49 條通過；DELIVERY-1 在原本的 `deploy.yml` 上失敗，PLAY-25 在修正前的程式上失敗 |
+| Playwright（`npm run test:e2e`，六個專案：桌面 Chromium、Firefox、WebKit，手機 Pixel 7、iPhone 13、Firefox 375×667 觸控） | ✅ 33 條通過；PLAY-24 與桌面 Firefox 的 FLOW-1 在修正前的 CSS 上失敗 |
+| 按鈕列 | ✅ 320×568 噩夢難度不捲動就看得到三個按鈕；修正前按鈕列下緣在 895px |
+| 標題 | ✅ 320px 寬版本號與主題按鈕間隔 5px；修正前版本號右緣 276.9px 超過按鈕左緣 262.5px |
+| 部署 | ✅ `deploy.yml` 只能手動觸發並需輸入 `overwrite-gh-pages`；合併到 main 不會覆蓋 v2 |
+
+v2.0.3 的白屏沒有在 v2 程式上修；v2 的原始碼不在 repo。改用 v1 或修 v2 仍待決（見下方「待決」）。
 
 保全：以下 annotated tag 已推上 origin，推送時沒有觸發 workflow。
 
@@ -122,7 +132,7 @@ npx -y @fission-ai/openspec@2.3.0 validate --specs --strict --no-interactive
 
 - 遊戲不連後端，測試與本機遊玩都不會寫入正式資料。
 - `npm run deploy` 會發佈到 `gh-pages`。
-- push 到 `main` 且測試、建置成功，會以 v1.11.0 覆蓋 `gh-pages` 的 v2。`22a1f8d` 已保存在 tag `backup/20261206/gh-pages`。
+- push 到 `main` 不會部署（2026-12-06 起）。手動執行 `deploy.yml` 並輸入 `overwrite-gh-pages` 會覆蓋 `gh-pages` 的 v2。`22a1f8d` 已保存在 tag `backup/20261206/gh-pages`。
 
 本次未附資料庫截圖，原因：本專案沒有資料庫。
 
@@ -139,7 +149,7 @@ npx -y @fission-ai/openspec@2.3.0 validate --specs --strict --no-interactive
 ## 未驗
 
 - GitHub Actions 上的 Node 16 安裝、建置與部署；本機使用 Node 24。
-- Chromium 以外的瀏覽器與實體手機。
+- 實體手機與 Safari；2026-12-06 起以 Playwright 的 Chromium、Firefox、WebKit 與裝置模擬驗證。
 - `gh-pages` 上較早的 v2 部署能否開啟。
 - 各份 spec 列為「讀碼得出、未實測」的項目。
 

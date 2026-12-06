@@ -1,3 +1,4 @@
+import { StrictMode } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import BallSortGame from '../components/BallSortGame';
 import { G, R } from '../testSupport/puzzles';
@@ -183,4 +184,12 @@ test('PLAY-18 按提示後撤銷，清除舊盤面的提示', () => {
   expect(document.querySelectorAll('.tube.hinted').length).toBeGreaterThan(0);
   fireEvent.click(screen.getByText('撤銷'));
   expect(document.querySelectorAll('.tube.hinted')).toHaveLength(0);
+});
+
+test('PLAY-25 重新進入時沿用上次的深色主題（含 StrictMode 重複執行 effect）', () => {
+  localStorage.setItem('ballSortTheme', 'dark');
+  render(<StrictMode><BallSortGame /></StrictMode>);
+  expect(document.body).toHaveClass('dark');
+  expect(localStorage.getItem('ballSortTheme')).toBe('dark');
+  expect(screen.getByRole('button', { name: '切換到淺色模式' })).toBeInTheDocument();
 });
