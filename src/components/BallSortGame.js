@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import './BallSortGame.css';
 import Tube from './Tube';
 import {
@@ -12,6 +12,8 @@ import {
   loadHighScores,
   saveHighScores,
 } from '../utils/gameUtils';
+import { splitIntoRows } from '../utils/tubeLayout';
+import useTubesPerRow from '../hooks/useTubesPerRow';
 
 // 遊戲版本
 const GAME_VERSION = 'v1.11.0';
@@ -47,6 +49,8 @@ const BallSortGame = () => {
   const [theme, setTheme] = useState('light'); // 新增主題切換
   const [highScores, setHighScores] = useState({}); // 儲存各難度的最佳成績
   const [isNewRecord, setIsNewRecord] = useState(false);
+  const frameRef = useRef(null);
+  const maxTubesPerRow = useTubesPerRow(frameRef, tubes.length);
   
   // 開始新遊戲
   const startNewGame = useCallback((level) => {
@@ -301,121 +305,94 @@ const BallSortGame = () => {
     startNewGame(difficulty);
   };
 
-  // 將試管分成兩行
-  const renderTubes = () => {
-    if (tubes.length === 0) return null;
-    
-    // 計算每行的試管數量
-    const tubesPerRow = Math.ceil(tubes.length / 2);
-    
-    // 分割試管數組為兩行
-    const firstRow = tubes.slice(0, tubesPerRow);
-    const secondRow = tubes.slice(tubesPerRow);
-    
-    return (
-      <>
-        <div className="tubes-row">
-          {firstRow.map((tube, index) => (
-            <Tube
-              key={index}
-              balls={tube}
-              isSelected={index === selectedTubeIndex}
-              isHinted={showHint && hint && (index === hint.fromIndex || index === hint.toIndex)}
-              isSource={showHint && hint && index === hint.fromIndex}
-              onClick={() => handleTubeClick(index)}
-            />
-          ))}
-        </div>
-        {secondRow.length > 0 && (
-          <div className="tubes-row">
-            {secondRow.map((tube, index) => {
-              const actualIndex = index + tubesPerRow;
-              return (
-                <Tube
-                  key={actualIndex}
-                  balls={tube}
-                  isSelected={actualIndex === selectedTubeIndex}
-                  isHinted={showHint && hint && (actualIndex === hint.fromIndex || actualIndex === hint.toIndex)}
-                  isSource={showHint && hint && actualIndex === hint.fromIndex}
-                  onClick={() => handleTubeClick(actualIndex)}
-                />
-              );
-            })}
-          </div>
-        )}
-      </>
-    );
-  };
+  const renderTubes = () => splitIntoRows(tubes.length, maxTubesPerRow).map((row) => (
+    <div className="tubes-row" key={row[0]}>
+      {row.map((index) => (
+        <Tube
+          key={index}
+          balls={tubes[index]}
+          isSelected={index === selectedTubeIndex}
+          isHinted={showHint && hint && (index === hint.fromIndex || index === hint.toIndex)}
+          isSource={showHint && hint && index === hint.fromIndex}
+          onClick={() => handleTubeClick(index)}
+        />
+      ))}
+    </div>
+  ));
 
   return (
-    <div className={`ball-sort-game ${theme}`}>
-      <div className="game-header">
-        <div className="game-title">Bob的試管倒球遊戲</div>
-        <div className="game-version">{GAME_VERSION}</div>
-        <button 
-          className="theme-toggle" 
-          onClick={toggleTheme}
-          aria-label={theme === 'light' ? '切換到深色模式' : '切換到淺色模式'}
-        >
-          {theme === 'light' ? '🌙' : '☀️'}
-        </button>
-      </div>
-      
-      <div className="game-info">
-        <div className="game-stats">
-          <div className="move-counter">步數: {moveCount}</div>
-          <div className="timer">時間: {formatTime(gameTime)}</div>
-          <div className="difficulty-display">難度: {getDifficultyName(difficulty)}</div>
-        </div>
-        
-        <div className="difficulty-selector">
-          <select 
-            value={difficulty} 
-            onChange={(e) => changeDifficulty(e.target.value)}
-            aria-label="選擇難度"
+    <div className="ball-sort-frame" ref={frameRef}>
+      <div className={`ball-sort-game ${theme}`}>
+        <div className="game-header">
+          <div className="game-title">Bob的試管倒球遊戲</div>
+          <div className="game-version">{GAME_VERSION}</div>
+          <button 
+            className="theme-toggle" 
+            onClick={toggleTheme}
+            aria-label={theme === 'light' ? '切換到深色模式' : '切換到淺色模式'}
           >
-            <option value="BEGINNER">入門</option>
-            <option value="EASY">簡單</option>
-            <option value="MEDIUM">中等</option>
-            <option value="HARD">困難</option>
-            <option value="EXPERT">專家</option>
-            <option value="MASTER">大師</option>
-            <option value="INSANE">瘋狂</option>
-            <option value="NIGHTMARE">噩夢</option>
-          </select>
+            {theme === 'light' ? '🌙' : '☀️'}
+          </button>
         </div>
+      
+        <div className="game-info">
+          <div className="game-stats">
+            <div className="move-counter">步數: {moveCount}</div>
+            <div className="timer">時間: {formatTime(gameTime)}</div>
+            <div className="difficulty-display">難度: {getDifficultyName(difficulty)}</div>
+          </div>
         
-        {highScore && (
-          <div className="high-score">
-            <div>最佳: {highScore.moves}步 {highScore.time}</div>
+          <div className="difficulty-selector">
+            <select 
+              value={difficulty} 
+              onChange={(e) => changeDifficulty(e.target.value)}
+              aria-label="選擇難度"
+            >
+              <option value="BEGINNER">入門</option>
+              <option value="EASY">簡單</option>
+              <option value="MEDIUM">中等</option>
+              <option value="HARD">困難</option>
+              <option value="EXPERT">專家</option>
+              <option value="MASTER">大師</option>
+              <option value="INSANE">瘋狂</option>
+              <option value="NIGHTMARE">噩夢</option>
+            </select>
+          </div>
+        
+          {highScore && (
+            <div className="high-score">
+              <div>最佳: {highScore.moves}步 {highScore.time}</div>
+            </div>
+          )}
+        </div>
+      
+        <div className="tubes-container">
+          {renderTubes()}
+        </div>
+      
+        <div className="game-controls">
+          <button onClick={() => startNewGame(difficulty)}>重新開始</button>
+          <button onClick={undoMove} disabled={moves.length === 0}>
+            撤銷
+          </button>
+          <button onClick={showGameHint} disabled={gameWon}>
+            提示
+          </button>
+        </div>
+      
+        {gameWon && (
+          <div className="win-overlay">
+            <div className="win-message">
+              🎉 恭喜！你完成了遊戲！
+              <div>難度: {getDifficultyName(difficulty)}</div>
+              <div>移動次數: {moveCount} 步</div>
+              <div>用時: {formatTime(gameTime)}</div>
+              {isNewRecord && <div className="new-record">🏆 新記錄！</div>}
+              <button className="close-win-btn" onClick={closeWinMessage}>繼續遊戲</button>
+            </div>
           </div>
         )}
       </div>
-      
-      <div className="tubes-container">
-        {renderTubes()}
-      </div>
-      
-      <div className="game-controls">
-        <button onClick={() => startNewGame(difficulty)}>重新開始</button>
-        <button onClick={undoMove} disabled={moves.length === 0}>
-          撤銷
-        </button>
-        <button onClick={showGameHint} disabled={gameWon}>
-          提示
-        </button>
-      </div>
-      
-      {gameWon && (
-        <div className="win-message">
-          🎉 恭喜！你完成了遊戲！
-          <div>難度: {getDifficultyName(difficulty)}</div>
-          <div>移動次數: {moveCount} 步</div>
-          <div>用時: {formatTime(gameTime)}</div>
-          {isNewRecord && <div className="new-record">🏆 新記錄！</div>}
-          <button className="close-win-btn" onClick={closeWinMessage}>繼續遊戲</button>
-        </div>
-      )}
     </div>
   );
 };
