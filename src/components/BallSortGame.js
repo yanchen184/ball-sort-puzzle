@@ -14,25 +14,16 @@ import {
 } from '../utils/gameUtils';
 import { splitIntoRows } from '../utils/tubeLayout';
 import useTubesPerRow from '../hooks/useTubesPerRow';
+import {
+  BALLS_PER_TUBE,
+  DEFAULT_DIFFICULTY,
+  DIFFICULTY_LEVELS,
+  DIFFICULTY_NAMES,
+  formatTime,
+} from '../utils/difficulty';
 
 // 遊戲版本
 const GAME_VERSION = 'v1.11.0';
-
-// 遊戲難度級別配置 (修改空管數量，使高難度更具挑戰性)
-const DIFFICULTY_LEVELS = {
-  BEGINNER: { tubes: 7, colors: 3, emptyTubes: 4 },    // 3+4 試管 (最簡單)
-  EASY: { tubes: 9, colors: 4, emptyTubes: 5 },        // 4+5 試管 (簡單)
-  MEDIUM: { tubes: 9, colors: 6, emptyTubes: 3 },      // 6+3 試管 (中等)
-  HARD: { tubes: 11, colors: 8, emptyTubes: 3 },       // 8+3 試管 (困難)
-  EXPERT: { tubes: 13, colors: 10, emptyTubes: 3 },    // 10+3 試管 (專家)
-  MASTER: { tubes: 15, colors: 12, emptyTubes: 3 },    // 12+3 試管 (大師)
-  INSANE: { tubes: 16, colors: 14, emptyTubes: 2 },    // 14+2 試管 (瘋狂)
-  NIGHTMARE: { tubes: 17, colors: 16, emptyTubes: 1 }  // 16+1 試管 (噩夢)
-};
-
-// 默認遊戲配置
-const DEFAULT_DIFFICULTY = 'EASY';
-const BALLS_PER_TUBE = 4;
 
 const BallSortGame = () => {
   // 遊戲狀態
@@ -259,27 +250,7 @@ const BallSortGame = () => {
     }
   };
   
-  // 格式化時間
-  const formatTime = (seconds) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
-  };
-
-  // 獲取難度中文名稱
-  const getDifficultyName = (diff) => {
-    const difficultyNames = {
-      'BEGINNER': '入門',
-      'EASY': '簡單',
-      'MEDIUM': '中等',
-      'HARD': '困難',
-      'EXPERT': '專家',
-      'MASTER': '大師',
-      'INSANE': '瘋狂',
-      'NIGHTMARE': '噩夢'
-    };
-    return difficultyNames[diff] || diff;
-  };
+  const getDifficultyName = (diff) => DIFFICULTY_NAMES[diff] || diff;
 
   // 取得當前難度的最佳成績
   const getCurrentHighScore = () => {
