@@ -75,7 +75,12 @@
 - 登出前領到但還沒用過的票，在 `exp` 前仍可用一次；用過的票重送一律 401。完整撤銷要大廳提供撤銷清單。
 - 瘋狂、噩夢難度設定為 14、16 色，實際產生的盤面只有 12 色（沿用本機模式的既有行為）。
 
+## 正式環境驗收
+
+`ENTRY=card PROD_EMAIL=<大廳帳號> PROD_NAME=<暱稱> node tests/prod/acceptance.mjs <截圖目錄>`：從 game.yanchen.app 卡片進遊戲，桌機 1440 與手機 390 各跑一次登入、暱稱唯讀、完整一局入門、登出。不給 `PROD_EMAIL` 就註冊新帳號（大廳每個 IP 每小時限 10 次註冊）；`ENTRY` 不給就直接開 `https://ballsort.yanchen.app/`。
+
+2026-12-08 結果在 `docs/screenshots/lobby-sso-prod/card/`，全部通過；驗收帳號 `ballsort-prod-mxdignu2@example.test`（大廳沒有刪帳號 API，帳號保留）。
+
 ## 未驗
 
-- 真的大廳（game.yanchen.app）簽出的票送進 Cloudflare 上的 Worker、Durable Object；正式大廳只做過唯讀檢查。
 - 過期票證只有單元測試，端對端沒有等 5 分鐘。

@@ -1,0 +1,96 @@
+{
+  "run": "mxdplfkf",
+  "entry": "card",
+  "account": "ballsort-prod-mxdignu2@example.test",
+  "at": "2026-12-07T20:14:58.727Z",
+  "results": [
+    {
+      "label": "desktop-1440",
+      "entry": "card",
+      "account": "ballsort-prod-mxdignu2@example.test",
+      "name": "倒球驗收",
+      "steps": {
+        "lobbySignIn": {
+          "ok": true,
+          "registered": false,
+          "lobbyUser": "倒球驗收"
+        },
+        "openGame": {
+          "ok": true,
+          "url": "https://ballsort.yanchen.app/"
+        },
+        "identity": {
+          "ok": true,
+          "playerName": "倒球驗收",
+          "stats": "戰績：4 局 完成 4 局｜入門最佳：11 步／0:04"
+        },
+        "fullRound": {
+          "ok": true,
+          "puzzleId": "b18d365d-93ab-4920-bff2-1cfd9be477f6",
+          "moves": 10,
+          "result": "完成！10 步、0:03",
+          "stats": "戰績：5 局 完成 5 局｜入門最佳：10 步／0:03",
+          "noHorizontalScroll": true
+        },
+        "logout": {
+          "ok": true,
+          "lobbySession": {
+            "user": null
+          }
+        }
+      },
+      "screenshots": [
+        "C:/Users/user/orca/workspaces/ball-sort-puzzle/lobby-sso/docs/screenshots/lobby-sso-prod/card/desktop-1440-01-lobby-signed-in.png",
+        "C:/Users/user/orca/workspaces/ball-sort-puzzle/lobby-sso/docs/screenshots/lobby-sso-prod/card/desktop-1440-02-game-signed-in.png",
+        "C:/Users/user/orca/workspaces/ball-sort-puzzle/lobby-sso/docs/screenshots/lobby-sso-prod/card/desktop-1440-03-puzzle-started.png",
+        "C:/Users/user/orca/workspaces/ball-sort-puzzle/lobby-sso/docs/screenshots/lobby-sso-prod/card/desktop-1440-04-puzzle-solved.png",
+        "C:/Users/user/orca/workspaces/ball-sort-puzzle/lobby-sso/docs/screenshots/lobby-sso-prod/card/desktop-1440-05-game-signed-out.png",
+        "C:/Users/user/orca/workspaces/ball-sort-puzzle/lobby-sso/docs/screenshots/lobby-sso-prod/card/desktop-1440-06-lobby-signed-out.png"
+      ]
+    },
+    {
+      "label": "mobile-390",
+      "entry": "card",
+      "account": "ballsort-prod-mxdignu2@example.test",
+      "name": "倒球驗收",
+      "steps": {
+        "lobbySignIn": {
+          "ok": true,
+          "registered": false,
+          "lobbyUser": "倒球驗收"
+        },
+        "openGame": {
+          "ok": true,
+          "url": "https://ballsort.yanchen.app/"
+        },
+        "identity": {
+          "ok": true,
+          "playerName": "倒球驗收",
+          "stats": "戰績：5 局 完成 5 局｜入門最佳：10 步／0:03"
+        },
+        "fullRound": {
+          "ok": true,
+          "puzzleId": "5d2bec09-95a4-4921-bdc8-6878fd6584ad",
+          "moves": 11,
+          "result": "完成！11 步、0:05",
+          "stats": "戰績：6 局 完成 6 局｜入門最佳：10 步／0:03",
+          "noHorizontalScroll": true
+        },
+        "logout": {
+          "ok": true,
+          "lobbySession": {
+            "user": null
+          }
+        }
+      },
+      "screenshots": [
+        "C:/Users/user/orca/workspaces/ball-sort-puzzle/lobby-sso/docs/screenshots/lobby-sso-prod/card/mobile-390-01-lobby-signed-in.png",
+        "C:/Users/user/orca/workspaces/ball-sort-puzzle/lobby-sso/docs/screenshots/lobby-sso-prod/card/mobile-390-02-game-signed-in.png",
+        "C:/Users/user/orca/workspaces/ball-sort-puzzle/lobby-sso/docs/screenshots/lobby-sso-prod/card/mobile-390-03-puzzle-started.png",
+        "C:/Users/user/orca/workspaces/ball-sort-puzzle/lobby-sso/docs/screenshots/lobby-sso-prod/card/mobile-390-04-puzzle-solved.png",
+        "C:/Users/user/orca/workspaces/ball-sort-puzzle/lobby-sso/docs/screenshots/lobby-sso-prod/card/mobile-390-05-game-signed-out.png",
+        "C:/Users/user/orca/workspaces/ball-sort-puzzle/lobby-sso/docs/screenshots/lobby-sso-prod/card/mobile-390-06-lobby-signed-out.png"
+      ]
+    }
+  ]
+}

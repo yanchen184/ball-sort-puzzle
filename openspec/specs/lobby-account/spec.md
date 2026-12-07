@@ -111,5 +111,5 @@
 | LOBBY-1 到 LOBBY-11 端對端 | `tests/lobby/roundtrip.ui.mjs`，`npm run test:lobby` 通過，CI 每個 PR 都跑；測試大廳的來源規則、遊戲清單、登入頁與 SDK 取自 game-lobby main ad2d1fa（`tests/lobby/lobby-ad2d1fa/`）；截圖與 `roundtrip.json` 在 `docs/screenshots/lobby-sso/` |
 | 本機模式不受影響 | `npx playwright test` 33 項通過 |
 | Worker 可打包 | `wrangler deploy --dry-run` 成功，綁定 `PLAYERS` Durable Object |
-| 正式大廳（唯讀） | `game.yanchen.app` 的 JWKS 回 200；遊戲清單的 `ball-sort` 沒有 `origins`，帶 `Origin: https://yanchen184.github.io` 取票回 403 |
-| 未驗 | 真的大廳簽出的票送進 Cloudflare 上的 Worker；過期票證只有單元測試；登出前領到但還沒用過的票，在 `exp` 前仍可用一次（大廳沒有撤銷清單） |
+| 正式環境 | `tests/prod/acceptance.mjs`（2026-12-08）：從 `game.yanchen.app` 卡片「開始遊戲」進 `ballsort.yanchen.app`，大廳簽票送進 Cloudflare Worker／Durable Object，桌機 1440、手機 390 都通過登入、暱稱唯讀、完整一局入門、登出；截圖與 `acceptance.json` 在 `docs/screenshots/lobby-sso-prod/card/`（直接開遊戲網址的那輪在 `direct/`） |
+| 未驗 | 過期票證只有單元測試；登出前領到但還沒用過的票，在 `exp` 前仍可用一次（大廳沒有撤銷清單） |
