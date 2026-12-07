@@ -4,7 +4,7 @@
 
 ```
 倒球頁 ──(大廳 SDK)──> 大廳 /api/ticket?aud=ball-sort ──> 5 分鐘 ES256 票證
-倒球頁 ──Bearer 票證──> ball-sort-api Worker ──(JWKS 驗票)──> PlayerStore（每帳號一個 Durable Object）
+倒球頁 ──Bearer 票證──> ball-sort-api Worker（同一支 Worker 也放前端，ballsort.yanchen.app） ──(JWKS 驗票)──> PlayerStore（每帳號一個 Durable Object）
 ```
 
 ## 東西放哪
@@ -45,10 +45,10 @@
 
 | 名稱 | 位置 | 本機實測 | 正式 |
 |---|---|---|---|
-| `REACT_APP_LOBBY_ORIGIN` | 前端建置環境變數 | `http://localhost:8849` | `https://game.yanchen.app` |
-| `REACT_APP_BALLSORT_API` | 前端建置環境變數 | `http://localhost:8843` | 尚未部署，見部署缺口 |
+| `REACT_APP_LOBBY_ORIGIN` | 前端建置環境變數，正式值在 `.env.production` | `http://localhost:8849` | `https://game.yanchen.app` |
+| `REACT_APP_BALLSORT_API` | 前端建置環境變數，正式值在 `.env.production` | `http://localhost:8843` | `https://ballsort.yanchen.app` |
 | `LOBBY_ORIGIN` | `server/wrangler.toml` `[vars]` | `http://localhost:8849` | `https://game.yanchen.app` |
-| `ALLOWED_ORIGINS` | `server/wrangler.toml` `[vars]`，逗號分隔 | `http://localhost:3184` | `https://yanchen184.github.io` |
+| `ALLOWED_ORIGINS` | `server/wrangler.toml` `[vars]`，逗號分隔 | `http://localhost:3184` | `https://ballsort.yanchen.app` |
 
 沒設 `REACT_APP_BALLSORT_API` 時不顯示模式切換，只有本機遊戲；設了之後頁首多一個「大廳帳號」分頁（網址 `#lobby`）。`REACT_APP_LOBBY_ORIGIN` 沒設時用 `https://game.yanchen.app`。
 
@@ -60,12 +60,18 @@
 
 會同時開三台：測試大廳 8849（登入頁與 SDK 讀 `tests/lobby/lobby-ad2d1fa/public`，可用 `LOBBY_PUBLIC` 改）、倒球 API 8843、倒球頁 3184；port 可用 `LOBBY_UI_LOBBY_PORT`、`LOBBY_UI_API_PORT`、`LOBBY_UI_GAME_PORT` 改。截圖與 `roundtrip.json` 寫到 `docs/screenshots/lobby-sso/`。CI 每個 PR 都跑，截圖上傳成 `lobby-sso-evidence` artifact。
 
-## 部署缺口
+## 部署
 
-- `ball-sort-api` Worker 未部署，只跑過 `wrangler deploy --dry-run`。
-- 倒球頁目前在 `yanchen184.github.io`；若改放 `*.yanchen.app`，要同步改 `ALLOWED_ORIGINS`。
-- 正式建置要設 `REACT_APP_BALLSORT_API`；GitHub Pages 部署流程目前沒有這個變數。
-- 大廳 `src/games.json` 的 `ball-sort` 要加上倒球頁的 https origin（`origins`）並重新部署大廳；目前帶 `Origin: https://yanchen184.github.io` 取票回 403，登入後也不會導回倒球頁。
+| 項目 | 內容 |
+|---|---|
+| 網址 | `https://ballsort.yanchen.app`，大廳卡片連到 `https://ballsort.yanchen.app/#lobby` |
+| Worker | `ball-sort-api`：`/api/*` 走 Worker，其餘由 `build/` 靜態檔提供（`server/wrangler.toml` 的 `[assets]`） |
+| 自動部署 | 推上 main 觸發 `.github/workflows/deploy.yml`：測試、建置、`wrangler deploy`，再確認 `/version.txt` 是這次的 commit、`/api/me` 不帶票回 401 |
+| 祕密 | GitHub repo secrets `CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID` |
+| 大廳登記 | game-lobby `src/games.json` 的 `ball-sort`：`url`、`origins: ["https://ballsort.yanchen.app"]` |
+
+## 已知限制
+
 - 登出前領到但還沒用過的票，在 `exp` 前仍可用一次；用過的票重送一律 401。完整撤銷要大廳提供撤銷清單。
 - 瘋狂、噩夢難度設定為 14、16 色，實際產生的盤面只有 12 色（沿用本機模式的既有行為）。
 

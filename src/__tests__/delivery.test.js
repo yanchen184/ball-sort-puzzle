@@ -9,11 +9,15 @@ const triggers = (yaml) => {
   return [...block.matchAll(/^ {2}(\w+):/gm)].map(([, name]) => name);
 };
 
-describe('DELIVERY 部署不會自動覆蓋 gh-pages', () => {
-  test('DELIVERY-1 deploy.yml 只能手動觸發，且需輸入確認字串', () => {
+describe('DELIVERY 部署到 Cloudflare，PR 只檢查', () => {
+  test('DELIVERY-1 deploy.yml 在推上 main 或手動觸發時，測試、建置後才用 wrangler 部署並驗證', () => {
     const yaml = workflow('deploy.yml');
-    expect(triggers(yaml)).toEqual(['workflow_dispatch']);
-    expect(yaml).toMatch(/^\s+if: inputs\.confirm == 'overwrite-gh-pages'$/m);
+    expect(triggers(yaml)).toEqual(['push', 'workflow_dispatch']);
+    expect(yaml).toMatch(/^\s+branches: \[main\]$/m);
+    expect(yaml).not.toMatch(/gh-pages/);
+    const order = ['npm test', 'npm run test:server', 'npm run build', 'cloudflare/wrangler-action', '$SITE_URL/api/me'].map((step) => yaml.indexOf(step));
+    expect(order.every((index) => index > 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
   });
 
   test('DELIVERY-2 ci.yml 只在 pull request 執行，不寫入 gh-pages', () => {

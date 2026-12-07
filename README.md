@@ -4,7 +4,7 @@
 
 ## 在線演示
 
-[試管倒球遊戲](https://yanchen184.github.io/ball-sort-puzzle)
+[ballsort.yanchen.app](https://ballsort.yanchen.app)（從遊戲王大廳 game.yanchen.app 點「倒球」卡片進入大廳帳號模式）
 
 ## 版本更新
 
@@ -72,10 +72,7 @@
    npm run build
    ```
 
-5. 部署到 GitHub Pages
-   ```
-   npm run deploy
-   ```
+5. 部署：推上 main 由 `.github/workflows/deploy.yml` 用 wrangler 部署到 Cloudflare（前端與 `ball-sort-api` 同一支 Worker）；本機手動部署用 `npm run deploy`（需先 `npx wrangler login`）
 
 ## 許可證
 

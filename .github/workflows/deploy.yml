@@ -1,21 +1,22 @@
-name: Deploy to GitHub Pages
+name: Deploy to ballsort.yanchen.app
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
-    inputs:
-      confirm:
-        description: 輸入 overwrite-gh-pages 才會以所選分支的建置覆蓋整個 gh-pages
-        required: true
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: cloudflare-ball-sort
+  cancel-in-progress: false
+
+env:
+  SITE_URL: https://ballsort.yanchen.app
 
 jobs:
-  build-and-deploy:
-    if: inputs.confirm == 'overwrite-gh-pages'
+  deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -31,14 +32,29 @@ jobs:
         env:
           CI: true
 
+      - run: npm run test:server
+
       - run: npm run build
         env:
           CI: true
 
-      - run: touch build/.nojekyll
+      - run: echo "${{ github.sha }}" > build/version.txt
 
-      - uses: JamesIves/github-pages-deploy-action@v4
+      - uses: cloudflare/wrangler-action@v3
         with:
-          folder: build
-          branch: gh-pages
-          clean: true
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: server
+          wranglerVersion: 4.171.1
+          command: deploy
+
+      - name: 驗證部署的 commit 與 API
+        run: |
+          for i in $(seq 1 12); do
+            [ "$(curl -fsS "$SITE_URL/version.txt?t=$i" | tr -d '[:space:]')" = "${{ github.sha }}" ] && break
+            [ "$i" = 12 ] && { echo "version.txt 不是這次的 commit"; exit 1; }
+            sleep 5
+          done
+          code=$(curl -s -o body.json -w '%{http_code}' "$SITE_URL/api/me")
+          cat body.json
+          [ "$code" = 401 ] && grep -q '缺少大廳票證' body.json
