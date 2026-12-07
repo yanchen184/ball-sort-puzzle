@@ -25,9 +25,10 @@ const panel = (page) => page.getByTestId('lobby-puzzle');
 const board = (page) => page.getByTestId('lobby-board');
 const tube = (page, index) => page.getByTestId(`lobby-tube-${index}`);
 
-/** 大廳登入頁註冊；大廳只導回同源或 *.yanchen.app，所以本機會停在大廳首頁，之後自行回到遊戲。 */
+/** 大廳登入頁註冊；大廳只導回同源或已登記的 https 遊戲 origin，所以本機會停在大廳首頁，之後自行回到遊戲。 */
+const LOGIN_PAGE = /\/login(\.html)?\?/;
 async function registerOnLobby(page, user, shotName) {
-  await expect(page).toHaveURL(/\/login\.html/);
+  await expect(page).toHaveURL(LOGIN_PAGE);
   await page.locator('#tab-register').click();
   const form = page.locator('#form-register');
   await form.locator('input[name=name]').fill(user.name);
@@ -69,7 +70,10 @@ const apiCall = (page, path, { authorization, method = 'GET', body } = {}) =>
     { url: `${API_ORIGIN}${path}`, authorization, method, body },
   );
 
-const me = async (page) => (await apiCall(page, '/api/me', { authorization: `Bearer ${await ticketOf(page)}` })).body;
+/** 服務端只接受每張票一次，每個請求都向大廳取新票。 */
+const bearer = async (page) => `Bearer ${await ticketOf(page)}`;
+const me = async (page) => (await apiCall(page, '/api/me', { authorization: await bearer(page) })).body;
+const noHorizontalScroll = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 
 const b64url = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
 const decodePart = (part) => JSON.parse(Buffer.from(part, 'base64url').toString('utf8'));
@@ -101,7 +105,7 @@ async function pourViaUi(page, { from, to }) {
   await expect(page.getByTestId('lobby-moves')).toContainText(`步數 ${before + 1}`);
 }
 
-test('LOBBY-UI 倒球大廳帳號：登入、完整一局、身分權限、錯票、登出', async ({ browser }) => {
+test('LOBBY-UI 倒球大廳帳號：登入、完整一局、身分權限、錯票、重放、登出、手機寬度', async ({ browser }) => {
   const ming = { name: '阿明', email: `ming-${RUN}@example.test` };
   const mei = { name: '小美', email: `mei-${RUN}@example.test` };
 
@@ -157,12 +161,11 @@ test('LOBBY-UI 倒球大廳帳號：登入、完整一局、身分權限、錯�
   await registerOnLobby(pageB, mei);
   await openLobbyMode(pageB);
   await expect(pageB.getByTestId('lobby-player-name')).toHaveValue(mei.name);
-  const meiAuth = `Bearer ${await ticketOf(pageB)}`;
   const puzzleId = before.puzzle.id;
   const [nextStep] = solve(before.puzzle.tubes);
-  const meiMove = await apiCall(pageB, MOVES_PATH, { authorization: meiAuth, method: 'POST', body: { puzzleId, ...nextStep } });
-  const meiUndo = await apiCall(pageB, '/api/puzzles/current/undo', { authorization: meiAuth, method: 'POST', body: { puzzleId } });
-  const spoofName = await apiCall(pageB, '/api/puzzles', { authorization: meiAuth, method: 'POST', body: { difficulty: 'BEGINNER', name: '阿明', id: 'someone-else' } });
+  const meiMove = await apiCall(pageB, MOVES_PATH, { authorization: await bearer(pageB), method: 'POST', body: { puzzleId, ...nextStep } });
+  const meiUndo = await apiCall(pageB, '/api/puzzles/current/undo', { authorization: await bearer(pageB), method: 'POST', body: { puzzleId } });
+  const spoofName = await apiCall(pageB, '/api/puzzles', { authorization: await bearer(pageB), method: 'POST', body: { difficulty: 'BEGINNER', name: '阿明', id: 'someone-else' } });
   expect(meiMove).toMatchObject({ status: 409, body: { error: '這局已不存在或已被取代' } });
   expect(meiUndo).toMatchObject({ status: 409, body: { error: '這局已不存在或已被取代' } });
   expect(spoofName.status).toBe(200);
@@ -203,7 +206,7 @@ test('LOBBY-UI 倒球大廳帳號：登入、完整一局、身分權限、錯�
   await expect(page.getByTestId('lobby-undo')).toHaveCount(0);
   await shot(page, '08-puzzle-solved');
   const solved = await me(page);
-  const afterSolved = await apiCall(page, MOVES_PATH, { authorization: `Bearer ${await ticketOf(page)}`, method: 'POST', body: { puzzleId, from: 0, to: 1 } });
+  const afterSolved = await apiCall(page, MOVES_PATH, { authorization: await bearer(page), method: 'POST', body: { puzzleId, from: 0, to: 1 } });
   expect(afterSolved).toMatchObject({ status: 409, body: { error: '這局已經完成' } });
   checks.fullGame = { clickedMoves: plan.length, result: solved.puzzle.result, stats: solved.stats, moveAfterSolved: afterSolved };
 
@@ -243,6 +246,13 @@ test('LOBBY-UI 倒球大廳帳號：登入、完整一局、身分權限、錯�
   expect(badTickets.unknownKey).toMatchObject({ status: 401, body: { error: '找不到對應的大廳公鑰' } });
   checks.badTickets = badTickets;
 
+  // 重放：同一張有效票證第二次使用回 401
+  const once = `Bearer ${await ticketOf(page)}`;
+  const replay = { first: await apiCall(page, '/api/me', { authorization: once }), second: await apiCall(page, '/api/me', { authorization: once }) };
+  expect(replay.first.status).toBe(200);
+  expect(replay.second).toMatchObject({ status: 401, body: { error: '票證已使用過' } });
+  checks.replay = { firstStatus: replay.first.status, second: replay.second };
+
   // 畫面上的錯票：攔下對服務端的請求，換成改過簽章的票證
   await page.route(`${API_ORIGIN}/api/**`, (route) => {
     const headers = { ...route.request().headers() };
@@ -259,7 +269,10 @@ test('LOBBY-UI 倒球大廳帳號：登入、完整一局、身分權限、錯�
   await expect(page.getByTestId('lobby-stats')).toContainText('戰績：2 局 完成 1 局');
   checks.uiBadTicket = { shown: '票證簽章無效', retrySignedIn: true };
 
-  // 8. 登出：大廳 session 清除，重新整理仍是未登入，也拿不到票證
+  // 8. 登出：大廳 session 清除，重新整理仍是未登入，也拿不到票證；登出前用過的票不能再用
+  const usedBeforeLogout = `Bearer ${await ticketOf(page)}`;
+  const unusedBeforeLogout = `Bearer ${await ticketOf(page)}`;
+  expect((await apiCall(page, '/api/me', { authorization: usedBeforeLogout })).status).toBe(200);
   await page.getByTestId('lobby-logout-button').click();
   await expect(panel(page)).toHaveAttribute('data-status', 'signed-out');
   await page.reload();
@@ -268,12 +281,24 @@ test('LOBBY-UI 倒球大廳帳號：登入、完整一局、身分權限、錯�
   const ticketAfterLogout = await lobbyGet(page, `/api/ticket?aud=${AUD}`);
   expect(afterLogout.body.user ?? null).toBeNull();
   expect(ticketAfterLogout.status).toBe(401);
+  const usedReplayAfterLogout = await apiCall(page, '/api/me', { authorization: usedBeforeLogout });
+  expect(usedReplayAfterLogout).toMatchObject({ status: 401, body: { error: '票證已使用過' } });
+  // 大廳 ad2d1fa 沒有撤銷清單：登出前領到、還沒用過的票在 exp 前仍可用一次，這裡記錄實際結果
+  const unusedAfterLogout = await apiCall(page, '/api/me', { authorization: unusedBeforeLogout });
+  const unusedSecondUse = await apiCall(page, '/api/me', { authorization: unusedBeforeLogout });
+  expect(unusedSecondUse).toMatchObject({ status: 401, body: { error: '票證已使用過' } });
   await shot(page, '11-logged-out');
-  checks.logout = { session: afterLogout.body, ticketStatus: ticketAfterLogout.status };
+  checks.logout = {
+    session: afterLogout.body,
+    ticketStatus: ticketAfterLogout.status,
+    usedTicketReplay: usedReplayAfterLogout,
+    unusedTicketFirstUse: unusedAfterLogout.status,
+    unusedTicketSecondUse: unusedSecondUse,
+  };
 
   // 9. 再登入：戰績與進行中的盤面仍在（存在服務端，跟著大廳帳號走）
   await page.getByTestId('lobby-login-button').click();
-  await expect(page).toHaveURL(/\/login\.html/);
+  await expect(page).toHaveURL(LOGIN_PAGE);
   await page.locator('#form-login input[name=email]').fill(ming.email);
   await page.locator('#form-login input[name=password]').fill(PASSWORD);
   await page.locator('#form-login button[type=submit]').click();
@@ -284,6 +309,28 @@ test('LOBBY-UI 倒球大廳帳號：登入、完整一局、身分權限、錯�
   await expect(board(page)).toHaveAttribute('data-puzzle-id', abandoned.puzzle.id);
   await shot(page, '12-relogin-stats-kept');
   checks.relogin = { stats: await page.getByTestId('lobby-stats').textContent(), puzzleId: abandoned.puzzle.id };
+
+  // 10. 手機寬度 390px：未登入畫面與登入後的盤面，都不出現橫向捲動
+  const mobile = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
+  const mobileGuest = await browser.newContext(mobile);
+  const guestPage = await mobileGuest.newPage();
+  await guestPage.goto(`${GAME_BASE}#lobby`);
+  await expect(panel(guestPage)).toHaveAttribute('data-status', 'signed-out');
+  await shot(guestPage, '13-mobile-signed-out');
+  const guestFits = await noHorizontalScroll(guestPage);
+  const mobileSigned = await browser.newContext({ ...mobile, storageState: await contextA.storageState() });
+  const mobilePage = await mobileSigned.newPage();
+  await openLobbyMode(mobilePage);
+  await expect(panel(mobilePage)).toHaveAttribute('data-status', 'signed-in');
+  await expect(board(mobilePage)).toHaveAttribute('data-puzzle-id', abandoned.puzzle.id);
+  await pourViaUi(mobilePage, solve((await me(mobilePage)).puzzle.tubes)[0]);
+  await shot(mobilePage, '14-mobile-board');
+  const boardFits = await noHorizontalScroll(mobilePage);
+  expect(guestFits).toBe(true);
+  expect(boardFits).toBe(true);
+  checks.mobile = { viewport: '390x844', signedOutNoHorizontalScroll: guestFits, boardNoHorizontalScroll: boardFits };
+  await mobileGuest.close();
+  await mobileSigned.close();
 
   writeFileSync(`${SCREENSHOT_DIR}/roundtrip.json`, `${JSON.stringify(evidence, null, 2)}\n`);
   await contextA.close();

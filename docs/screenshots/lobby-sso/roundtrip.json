@@ -1,14 +1,14 @@
 {
-  "run": "mxchqz38",
-  "lobby": "http://localhost:8799",
-  "api": "http://localhost:8793",
+  "run": "mxd2p1ac",
+  "lobby": "http://localhost:8849",
+  "api": "http://localhost:8843",
   "checks": {
     "login": {
       "lobbySession": "阿明",
       "playerName": "阿明"
     },
     "reloadKeepsPuzzle": {
-      "puzzleId": "ea24c7e3-1f6d-4c2a-b4df-d597355afa87",
+      "puzzleId": "842423f0-5f06-44c4-b199-0cfbeedef6d5",
       "moveCount": 1,
       "same": true
     },
@@ -26,7 +26,7 @@
         }
       },
       "nameFromRequestIgnored": {
-        "id": "77a5e1e6-dbd7-4c1c-9edd-87d1ebc2518b",
+        "id": "517d2514-773e-43bf-8c57-810531c637e5",
         "name": "小美"
       },
       "ownerPuzzleUnchanged": true
@@ -39,7 +39,7 @@
       "clickedMoves": 11,
       "result": {
         "moves": 11,
-        "seconds": 8
+        "seconds": 9
       },
       "stats": {
         "played": 1,
@@ -47,7 +47,7 @@
         "best": {
           "BEGINNER": {
             "moves": 11,
-            "time": 8
+            "time": 9
           }
         }
       },
@@ -65,11 +65,11 @@
         "best": {
           "BEGINNER": {
             "moves": 11,
-            "time": 8
+            "time": 9
           }
         }
       },
-      "newPuzzleId": "0cea92b6-61b7-4e91-a6c6-00c4efe6a819"
+      "newPuzzleId": "29319c0f-1657-4de3-9b9b-dd1b0e8d445c"
     },
     "badTickets": {
       "missing": {
@@ -109,6 +109,15 @@
         }
       }
     },
+    "replay": {
+      "firstStatus": 200,
+      "second": {
+        "status": 401,
+        "body": {
+          "error": "票證已使用過"
+        }
+      }
+    },
     "uiBadTicket": {
       "shown": "票證簽章無效",
       "retrySignedIn": true
@@ -117,11 +126,29 @@
       "session": {
         "user": null
       },
-      "ticketStatus": 401
+      "ticketStatus": 401,
+      "usedTicketReplay": {
+        "status": 401,
+        "body": {
+          "error": "票證已使用過"
+        }
+      },
+      "unusedTicketFirstUse": 200,
+      "unusedTicketSecondUse": {
+        "status": 401,
+        "body": {
+          "error": "票證已使用過"
+        }
+      }
     },
     "relogin": {
-      "stats": "戰績：2 局 完成 1 局｜入門最佳：11 步／0:08",
-      "puzzleId": "0cea92b6-61b7-4e91-a6c6-00c4efe6a819"
+      "stats": "戰績：2 局 完成 1 局｜入門最佳：11 步／0:09",
+      "puzzleId": "29319c0f-1657-4de3-9b9b-dd1b0e8d445c"
+    },
+    "mobile": {
+      "viewport": "390x844",
+      "signedOutNoHorizontalScroll": true,
+      "boardNoHorizontalScroll": true
     }
   }
 }

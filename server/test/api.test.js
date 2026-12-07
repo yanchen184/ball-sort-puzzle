@@ -32,7 +32,7 @@ function setup() {
 async function call(app, path, { ticket, method = 'GET', body, origin = GAME_ORIGIN, headers = {} } = {}) {
   const init = { method, headers: { ...headers } };
   if (origin) init.headers.origin = origin;
-  if (ticket) init.headers.authorization = `Bearer ${ticket}`;
+  if (ticket) init.headers.authorization = `Bearer ${typeof ticket === 'function' ? await ticket() : ticket}`;
   if (body !== undefined) init.body = typeof body === 'string' ? body : JSON.stringify(body);
   const response = await app(new Request(`http://api.test${path}`, init));
   return { status: response.status, headers: response.headers, body: response.status === 204 ? null : await response.json() };
@@ -40,6 +40,8 @@ async function call(app, path, { ticket, method = 'GET', body, origin = GAME_ORI
 
 const post = (app, path, ticket, body) => call(app, path, { ticket, method: 'POST', body });
 const ticketFor = (sub, name, extra = {}) => signer.sign(claims({ sub, name, ...extra }));
+/** 每次呼叫都向測試大廳取一張新票證，跟前端每個請求取新票一樣。 */
+const player = (sub, name) => () => ticketFor(sub, name);
 
 const firstLegalMove = (tubes) => {
   for (let from = 0; from < tubes.length; from += 1) {
@@ -66,7 +68,7 @@ describe('API 身分', () => {
 
   it('名稱只取票證，請求帶的名稱與帳號不採用', async () => {
     const { app, stores } = setup();
-    const ticket = await ticketFor('user-a', '阿明');
+    const ticket = player('user-a', '阿明');
     const me = await call(app, '/api/me', { ticket });
     assert.equal(me.status, 200);
     assert.deepEqual(me.body, { player: { id: 'user-a', name: '阿明' }, stats: { played: 0, solved: 0, best: {} }, puzzle: null });
@@ -78,8 +80,8 @@ describe('API 身分', () => {
 
   it('B 拿 A 的盤面 id 倒球或復原都被拒，A 的盤面不變', async () => {
     const { app } = setup();
-    const a = await ticketFor('user-a', '阿明');
-    const b = await ticketFor('user-b', '小美');
+    const a = player('user-a', '阿明');
+    const b = player('user-b', '小美');
     const { body: aStart } = await post(app, '/api/puzzles', a, { difficulty: 'BEGINNER' });
     const move = firstLegalMove(aStart.puzzle.tubes);
 
@@ -94,10 +96,42 @@ describe('API 身分', () => {
   });
 });
 
+describe('API 一次性票證', () => {
+  it('同一張票證第二次使用回 401，帳號資料不變', async () => {
+    const { app } = setup();
+    const ticket = await ticketFor('user-a', '阿明');
+    const first = await post(app, '/api/puzzles', ticket, { difficulty: 'BEGINNER' });
+    assert.equal(first.status, 200);
+    const replay = await post(app, '/api/puzzles', ticket, { difficulty: 'EASY' });
+    assert.deepEqual([replay.status, replay.body.error], [401, '票證已使用過']);
+    const after = await call(app, '/api/me', { ticket: player('user-a', '阿明') });
+    assert.deepEqual(after.body.puzzle, first.body.puzzle);
+    assert.equal(after.body.stats.played, 0);
+  });
+
+  it('請求失敗（400）也算用掉這張票', async () => {
+    const { app } = setup();
+    const ticket = await ticketFor('user-a', '阿明');
+    assert.equal((await post(app, '/api/puzzles', ticket, { difficulty: 'GOD' })).status, 400);
+    assert.equal((await call(app, '/api/me', { ticket })).status, 401);
+  });
+
+  it('已過期票證的使用紀錄會清掉，不會一直累積', async () => {
+    const { app, stores, clock } = setup();
+    clock.now = Date.now();
+    await call(app, '/api/me', { ticket: await ticketFor('user-a', '阿明') });
+    await call(app, '/api/me', { ticket: await ticketFor('user-a', '阿明') });
+    assert.equal(Object.keys(stores.get('user-a').data.get('usedTickets')).length, 2);
+    clock.now += 10 * 60 * 1000; // 儲存端時間往後 10 分鐘，前兩張票證（5 分鐘期限）已過期
+    await call(app, '/api/me', { ticket: await ticketFor('user-a', '阿明') });
+    assert.equal(Object.keys(stores.get('user-a').data.get('usedTickets')).length, 1);
+  });
+});
+
 describe('API 盤面', () => {
   it('開局、倒到完成，戰績與最佳紀錄更新；完成後再倒回 409', async () => {
     const { app, clock } = setup();
-    const ticket = await ticketFor('user-a', '阿明');
+    const ticket = player('user-a', '阿明');
     let { body } = await post(app, '/api/puzzles', ticket, { difficulty: 'BEGINNER' });
     const puzzleId = body.puzzle.id;
     const path = solve(body.puzzle.tubes);
@@ -118,7 +152,7 @@ describe('API 盤面', () => {
 
   it('復原一步後步數減一，盤面回到上一步', async () => {
     const { app } = setup();
-    const ticket = await ticketFor('user-a', '阿明');
+    const ticket = player('user-a', '阿明');
     const { body: started } = await post(app, '/api/puzzles', ticket, { difficulty: 'BEGINNER' });
     const moved = await post(app, '/api/puzzles/current/moves', ticket, { puzzleId: started.puzzle.id, ...firstLegalMove(started.puzzle.tubes) });
     assert.equal(moved.body.puzzle.moveCount, 1);
@@ -132,7 +166,7 @@ describe('API 盤面', () => {
 
   it('不合法的一步回 400，盤面不變', async () => {
     const { app } = setup();
-    const ticket = await ticketFor('user-a', '阿明');
+    const ticket = player('user-a', '阿明');
     const { body: started } = await post(app, '/api/puzzles', ticket, { difficulty: 'BEGINNER' });
     const empty = started.puzzle.tubes.findIndex((tube) => tube.length === 0);
     const bad = await post(app, '/api/puzzles/current/moves', ticket, { puzzleId: started.puzzle.id, from: empty, to: 0 });
@@ -142,7 +176,7 @@ describe('API 盤面', () => {
 
   it('未完成就開新局記一局未完成；舊盤面 id 失效', async () => {
     const { app } = setup();
-    const ticket = await ticketFor('user-a', '阿明');
+    const ticket = player('user-a', '阿明');
     const first = await post(app, '/api/puzzles', ticket, { difficulty: 'BEGINNER' });
     const second = await post(app, '/api/puzzles', ticket, { difficulty: 'EASY' });
     assert.deepEqual(second.body.stats, { played: 1, solved: 0, best: {} });
@@ -153,7 +187,7 @@ describe('API 盤面', () => {
 
   it('錯誤輸入：難度、JSON、過大內容、未知路徑', async () => {
     const { app } = setup();
-    const ticket = await ticketFor('user-a', '阿明');
+    const ticket = player('user-a', '阿明');
     const god = await post(app, '/api/puzzles', ticket, { difficulty: 'GOD' });
     assert.deepEqual([god.status, god.body.error], [400, '沒有這個難度']);
     const broken = await post(app, '/api/puzzles', ticket, '{bad');
@@ -192,11 +226,11 @@ describe('Worker 轉送', () => {
       headers: { 'x-lobby-account': encodeAccount({ id: 'user-b', name: '冒名' }), authorization: 'Bearer secret', cookie: 'a=b' },
       body: JSON.stringify({ difficulty: 'EASY' }),
     });
-    await forwardToPlayer(env, { id: 'user-a', name: '阿明' }, request);
+    await forwardToPlayer(env, { id: 'user-a', name: '阿明', jti: 'ticket-1', exp: 2_000_000_000 }, request);
 
     assert.equal(idFromName.mock.calls[0].arguments[0], 'user-a');
     const forwarded = fetch.mock.calls[0].arguments[0];
-    assert.deepEqual(decodeAccount(forwarded.headers.get('x-lobby-account')), { id: 'user-a', name: '阿明' });
+    assert.deepEqual(decodeAccount(forwarded.headers.get('x-lobby-account')), { id: 'user-a', name: '阿明', jti: 'ticket-1', exp: 2_000_000_000 });
     assert.equal(forwarded.headers.get('authorization'), null);
     assert.equal(forwarded.headers.get('cookie'), null);
     assert.deepEqual(await forwarded.json(), { difficulty: 'EASY' });
@@ -205,9 +239,11 @@ describe('Worker 轉送', () => {
   it('Durable Object 以轉送的帳號（含中文暱稱）存取自己的資料', async () => {
     const storage = memoryStorage();
     const store = new PlayerStore({ storage });
-    const request = new Request('http://api.test/api/me', { headers: { 'x-lobby-account': encodeAccount({ id: 'user-a', name: '阿明' }) } });
-    const response = await store.fetch(request);
+    const account = { id: 'user-a', name: '阿明', jti: 'ticket-1', exp: Math.floor(Date.now() / 1000) + 300 };
+    const request = () => new Request('http://api.test/api/me', { headers: { 'x-lobby-account': encodeAccount(account) } });
+    const response = await store.fetch(request());
     const body = await response.json();
+    assert.equal((await store.fetch(request())).status, 401);
     assert.deepEqual(body.player, { id: 'user-a', name: '阿明' });
     assert.equal(body.stats.played, 0);
     assert.deepEqual(storage.data.get('record').account, { id: 'user-a', name: '阿明' });

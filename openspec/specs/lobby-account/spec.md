@@ -29,7 +29,7 @@
 - **THEN** 名稱欄顯示大廳暱稱且唯讀，並顯示局數、完成局數與目前難度最佳紀錄
 
 ### Requirement: 服務端驗票
-服務端 SHALL 對每個請求驗證大廳票證的 ES256 簽章、簽發者、`aud=ball-sort` 與期限，帳號只取自票證。帶了不在白名單的瀏覽器來源 SHALL 回 403。
+服務端 SHALL 對每個請求驗證大廳票證的 ES256 簽章、簽發者、`aud=ball-sort`、期限與 `jti`，帳號只取自票證。同一帳號用過的 `jti` SHALL 記到該票 `exp` 加 30 秒為止，期間重送一律拒絕。帶了不在白名單的瀏覽器來源 SHALL 回 403。
 
 #### Scenario: 錯票（LOBBY-7）
 - **WHEN** 沒帶票、亂碼、竄改簽章、過期、其他遊戲（`aud=reversi`）或簽發者不符
@@ -38,6 +38,10 @@
 #### Scenario: 畫面上的錯票（LOBBY-8）
 - **WHEN** 前端送出的票被竄改
 - **THEN** 顯示「票證簽章無效」與「重新連線」；重新連線後恢復登入
+
+#### Scenario: 票證只能用一次（LOBBY-10）
+- **WHEN** 同一張有效票證第二次送到服務端，或票證缺少 `jti`
+- **THEN** 回 401「票證已使用過」或「票證缺少一次性編號」，不讀寫任何帳號資料；第一次使用時就算請求回 4xx，這張票也已用掉
 
 #### Scenario: 冒名
 - **WHEN** 請求另外帶了 `x-lobby-account` 標頭冒用別的帳號
@@ -74,15 +78,22 @@
 - **THEN** 回 400「這一步不能倒」，畫面顯示原因，盤面不變
 
 ### Requirement: 登出
-登出 SHALL 清除大廳登入狀態並回到未登入畫面；重新登入後戰績與盤面仍在。
+登出 SHALL 清除大廳登入狀態並回到未登入畫面；重新登入後戰績與盤面仍在。登出前用過的票證 SHALL 不能再用。
 
 #### Scenario: 登出（LOBBY-9）
 - **WHEN** 按「登出大廳」
-- **THEN** 回到未登入畫面，大廳不再簽新票
+- **THEN** 回到未登入畫面，大廳不再簽新票；登出前用過的票重送回 401「票證已使用過」
 
 #### Scenario: 重新登入
 - **WHEN** 登出後再用同帳號登入
 - **THEN** 戰績與目前盤面和登出前相同
+
+### Requirement: 手機寬度
+大廳帳號模式 SHALL 在 390px 寬的畫面不出現橫向捲動。
+
+#### Scenario: 390px（LOBBY-11）
+- **WHEN** 以 390×844 開啟未登入畫面與登入後的盤面
+- **THEN** `scrollWidth` 不超過視窗寬度，可以從畫面倒球
 
 ### Requirement: 請求限制
 服務端 SHALL 拒絕超過 1024 bytes 的請求內容（413）與不是 JSON 的內容（400）。
@@ -95,9 +106,10 @@
 
 | 項目 | 證據 |
 |---|---|
-| 驗票、隔離、戰績、CORS、請求限制 | `server/test/*.test.js`，`npm run test:server` 31 項通過 |
+| 驗票、`jti` 一次性、隔離、戰績、CORS、請求限制 | `server/test/*.test.js`，`npm run test:server` 35 項通過 |
 | 畫面行為（登入、名稱唯讀、難度跟隨盤面、選管、錯誤、登出） | `src/__tests__/LobbyPuzzle.test.js`，jest 共 57 項通過 |
-| LOBBY-1 到 LOBBY-9 端對端 | `tests/lobby/roundtrip.ui.mjs`，`npm run test:lobby` 通過；截圖與 `roundtrip.json` 在 `docs/screenshots/lobby-sso/` |
+| LOBBY-1 到 LOBBY-11 端對端 | `tests/lobby/roundtrip.ui.mjs`，`npm run test:lobby` 通過，CI 每個 PR 都跑；測試大廳的來源規則、遊戲清單、登入頁與 SDK 取自 game-lobby main ad2d1fa（`tests/lobby/lobby-ad2d1fa/`）；截圖與 `roundtrip.json` 在 `docs/screenshots/lobby-sso/` |
 | 本機模式不受影響 | `npx playwright test` 33 項通過 |
 | Worker 可打包 | `wrangler deploy --dry-run` 成功，綁定 `PLAYERS` Durable Object |
-| 未驗 | 真的大廳與 Cloudflare 環境；過期票證只有單元測試；登出後已發出的票在 5 分鐘內仍有效 |
+| 正式大廳（唯讀） | `game.yanchen.app` 的 JWKS 回 200；遊戲清單的 `ball-sort` 沒有 `origins`，帶 `Origin: https://yanchen184.github.io` 取票回 403 |
+| 未驗 | 真的大廳簽出的票送進 Cloudflare 上的 Worker；過期票證只有單元測試；登出前領到但還沒用過的票，在 `exp` 前仍可用一次（大廳沒有撤銷清單） |

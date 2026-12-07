@@ -6,7 +6,7 @@ import http from 'node:http';
 import { createApp, handleAccountRequest } from '../src/api.js';
 import { createLobbyVerifier } from '../src/lobbyTicket.js';
 
-const [port = '8793', lobbyOrigin = 'http://localhost:8799', origins = 'http://localhost:3174'] = process.argv.slice(2);
+const [port = '8843', lobbyOrigin = 'http://localhost:8849', origins = 'http://localhost:3184'] = process.argv.slice(2);
 
 const stores = new Map();
 const queues = new Map();

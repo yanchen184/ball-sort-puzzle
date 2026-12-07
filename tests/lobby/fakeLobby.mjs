@@ -1,16 +1,19 @@
 /**
- * 測試用大廳：照 game-lobby 的 API 合約（/api/session、/api/auth/*、/api/ticket、/.well-known/jwks.json）
- * 簽發 ES256 票證，登入頁與 SDK 直接用 game-lobby 的 public/ 檔案。只給本機實測用，不是正式大廳。
+ * 測試用大廳：照 game-lobby ad2d1fa 的 API 合約（/api/games、/api/session、/api/auth/*、/api/ticket、/.well-known/jwks.json）
+ * 簽發含 jti 的 ES256 票證。來源規則直接用 lobby-ad2d1fa/src 的 cors.js、validate.js、games.json，
+ * 登入頁與 SDK 用 lobby-ad2d1fa/public。帳號存在本機 sqlite，只給本機與 CI 實測用，不是正式大廳。
  *
- *   node tests/lobby/fakeLobby.mjs --public <game-lobby>/public --db <sqlite 檔> [--port 8799] [--reset]
+ *   node tests/lobby/fakeLobby.mjs --public <public 目錄> --db <sqlite 檔> [--port 8799] [--reset]
  */
 import { createHash, generateKeyPairSync, randomBytes, randomUUID, scryptSync, sign, timingSafeEqual } from 'node:crypto';
 import { createServer } from 'node:http';
-import { mkdirSync, rmSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { dirname, extname, join, normalize, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { parseArgs } from 'node:util';
+import { corsHeaders, isAllowedPost, mayIssueTicket } from './lobby-ad2d1fa/src/cors.js';
+import { createOriginPolicy } from './lobby-ad2d1fa/src/validate.js';
 
 const { values: args } = parseArgs({
   options: { public: { type: 'string' }, db: { type: 'string' }, port: { type: 'string', default: '8799' }, reset: { type: 'boolean', default: false } },
@@ -26,7 +29,10 @@ const PUBLIC_DIR = resolve(args.public);
 const COOKIE = 'yc_game_session';
 const SESSION_TTL_SECONDS = 30 * 24 * 60 * 60;
 const TICKET_TTL_SECONDS = 5 * 60;
-const GAME_IDS = new Set(['ball-sort', 'reversi']);
+const CATALOG = JSON.parse(readFileSync(new URL('./lobby-ad2d1fa/src/games.json', import.meta.url), 'utf8'));
+const GAME_IDS = new Set(CATALOG.games.map((game) => game.id));
+const ORIGINS = createOriginPolicy(CATALOG.games);
+const SERVICE_URL = new URL(ORIGIN);
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp' };
 
 mkdirSync(dirname(resolve(args.db)), { recursive: true });
@@ -77,12 +83,8 @@ function userFor(token) {
   return row && row.expires_at > Date.now() ? row : null;
 }
 
-const isLocal = (origin) => /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin ?? '');
-
-function cors(origin) {
-  if (!isLocal(origin) || origin === ORIGIN) return {};
-  return { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Credentials': 'true', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', Vary: 'Origin' };
-}
+/** 大廳的 cors.js 讀 request.headers.get()，這裡把 Node 的請求標頭包成 Headers。 */
+const asRequest = (req) => ({ headers: new Headers(Object.entries(req.headers).filter(([, value]) => typeof value === 'string')) });
 
 const cookie = (token, maxAge) => `${COOKIE}=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
 
@@ -112,13 +114,16 @@ function send(res, status, body, headers = {}) {
 const publicUser = (row) => ({ id: row.id, email: row.email, name: row.name });
 
 async function api(req, res, url) {
-  const headers = cors(req.headers.origin);
+  const request = asRequest(req);
+  const headers = corsHeaders(request, SERVICE_URL, ORIGINS);
   if (req.method === 'OPTIONS') return send(res, 204, {}, headers);
-  if (req.method === 'POST' && req.headers.origin && req.headers.origin !== ORIGIN && !isLocal(req.headers.origin)) {
-    return send(res, 403, { error: '不允許的來源。' });
+  if (req.method === 'POST' && !isAllowedPost(request, SERVICE_URL, ORIGINS)) {
+    return send(res, 403, { error: '不允許的來源。' }, headers);
   }
   const token = readCookie(req.headers.cookie);
   switch (`${req.method} ${url.pathname}`) {
+    case 'GET /api/games':
+      return send(res, 200, CATALOG, headers);
     case 'GET /api/session': {
       const user = userFor(token);
       return send(res, 200, user ? { user: publicUser(user), recentPlays: [], expiresAt: user.expires_at } : { user: null }, headers);
@@ -148,10 +153,11 @@ async function api(req, res, url) {
     case 'GET /api/ticket': {
       const aud = url.searchParams.get('aud');
       if (!GAME_IDS.has(aud)) return send(res, 400, { error: '未知的遊戲。' }, headers);
+      if (!mayIssueTicket(request, SERVICE_URL, aud, ORIGINS)) return send(res, 403, { error: '不允許的來源。' }, headers);
       const user = userFor(token);
       if (!user) return send(res, 401, { error: '請先登入。' }, headers);
       const now = Math.floor(Date.now() / 1000);
-      const ticket = signTicket({ iss: ORIGIN, sub: user.id, aud, name: user.name, email: user.email, iat: now, exp: now + TICKET_TTL_SECONDS });
+      const ticket = signTicket({ iss: ORIGIN, sub: user.id, aud, jti: randomUUID(), name: user.name, email: user.email, iat: now, exp: now + TICKET_TTL_SECONDS });
       return send(res, 200, { ticket, expiresIn: TICKET_TTL_SECONDS }, headers);
     }
     default:
