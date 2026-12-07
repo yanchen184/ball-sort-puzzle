@@ -7,15 +7,15 @@
 ## Requirements
 
 ### Requirement: 只在設定服務端時出現
-前端 SHALL 只在建置時設定 `REACT_APP_BALLSORT_API` 時顯示「本機遊戲／大廳帳號」切換，且預設為本機遊戲。
+前端 SHALL 只在建置時設定 `REACT_APP_BALLSORT_API` 時顯示「本機遊戲／大廳帳號」切換，且預設為大廳帳號；網址是 `#local` 時顯示本機遊戲。大廳卡片連到 `https://ballsort.yanchen.app/`，進來就是大廳帳號模式。
 
 #### Scenario: 未設定服務端
 - **WHEN** 建置時沒有 `REACT_APP_BALLSORT_API`
 - **THEN** 只有本機遊戲，沒有模式切換
 
-#### Scenario: 預設本機模式（LOBBY-1）
-- **WHEN** 有設定服務端，開啟遊戲頁且網址沒有 `#lobby`
-- **THEN** 顯示本機遊戲
+#### Scenario: 預設大廳帳號模式（LOBBY-1）
+- **WHEN** 有設定服務端，開啟遊戲頁且網址不是 `#local`
+- **THEN** 顯示大廳帳號模式；按「本機遊戲」後網址變成 `#local`，顯示本機遊戲
 
 ### Requirement: 登入與名稱
 大廳帳號模式 SHALL 透過大廳 SDK 取得登入狀態；未登入時導向大廳登入。登入後玩家名稱 SHALL 唯讀且來自大廳。

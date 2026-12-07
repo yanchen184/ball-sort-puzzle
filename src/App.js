@@ -5,7 +5,8 @@ import LobbyPuzzle from './components/LobbyPuzzle';
 import { BALLSORT_API } from './lobby/lobbyClient';
 
 const LOBBY_HASH = '#lobby';
-const currentMode = () => (BALLSORT_API && window.location.hash === LOBBY_HASH ? 'lobby' : 'local');
+const LOCAL_HASH = '#local';
+const currentMode = () => (BALLSORT_API && window.location.hash !== LOCAL_HASH ? 'lobby' : 'local');
 
 function App() {
   const [mode, setMode] = useState(currentMode);
@@ -24,7 +25,7 @@ function App() {
       <main>
         {BALLSORT_API && (
           <nav className="mode-tabs" aria-label="遊戲模式">
-            <a href="#local" data-testid="mode-local" aria-current={mode === 'local' ? 'page' : undefined}>本機遊戲</a>
+            <a href={LOCAL_HASH} data-testid="mode-local" aria-current={mode === 'local' ? 'page' : undefined}>本機遊戲</a>
             <a href={LOBBY_HASH} data-testid="mode-lobby" aria-current={mode === 'lobby' ? 'page' : undefined}>大廳帳號</a>
           </nav>
         )}

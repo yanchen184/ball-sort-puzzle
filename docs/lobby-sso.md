@@ -1,6 +1,6 @@
 # 倒球接遊戲王大廳帳號
 
-用遊戲王大廳帳號玩倒球：盤面、步數與戰績存在服務端，名稱固定為大廳暱稱。原本不登入的本機模式保留，仍是預設。
+用遊戲王大廳帳號玩倒球：盤面、步數與戰績存在服務端，名稱固定為大廳暱稱。原本不登入的本機模式保留，網址 `#local`；正式版預設是大廳帳號模式。
 
 ```
 倒球頁 ──(大廳 SDK)──> 大廳 /api/ticket?aud=ball-sort ──> 5 分鐘 ES256 票證
@@ -50,7 +50,7 @@
 | `LOBBY_ORIGIN` | `server/wrangler.toml` `[vars]` | `http://localhost:8849` | `https://game.yanchen.app` |
 | `ALLOWED_ORIGINS` | `server/wrangler.toml` `[vars]`，逗號分隔 | `http://localhost:3184` | `https://ballsort.yanchen.app` |
 
-沒設 `REACT_APP_BALLSORT_API` 時不顯示模式切換，只有本機遊戲；設了之後頁首多一個「大廳帳號」分頁（網址 `#lobby`）。`REACT_APP_LOBBY_ORIGIN` 沒設時用 `https://game.yanchen.app`。
+沒設 `REACT_APP_BALLSORT_API` 時不顯示模式切換，只有本機遊戲；設了之後頁首有「本機遊戲」（`#local`）與「大廳帳號」（`#lobby`）分頁，預設大廳帳號。`REACT_APP_LOBBY_ORIGIN` 沒設時用 `https://game.yanchen.app`。
 
 ## 本機實測
 
@@ -64,7 +64,7 @@
 
 | 項目 | 內容 |
 |---|---|
-| 網址 | `https://ballsort.yanchen.app`，大廳卡片連到 `https://ballsort.yanchen.app/#lobby` |
+| 網址 | `https://ballsort.yanchen.app`，大廳卡片連到 `https://ballsort.yanchen.app/`（預設即大廳帳號模式） |
 | Worker | `ball-sort-api`：`/api/*` 走 Worker，其餘由 `build/` 靜態檔提供（`server/wrangler.toml` 的 `[assets]`） |
 | 自動部署 | 推上 main 觸發 `.github/workflows/deploy.yml`：測試、建置、`wrangler deploy`，再確認 `/version.txt` 是這次的 commit、`/api/me` 不帶票回 401 |
 | 祕密 | GitHub repo secrets `CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID` |
