@@ -23,6 +23,8 @@ jobs:
         env:
           CI: true
 
+      - run: npm run test:server
+
       - run: npm run build
         env:
           CI: true
@@ -32,3 +34,14 @@ jobs:
       - run: npm run test:e2e
         env:
           CI: true
+
+      - run: npm run test:lobby
+        env:
+          CI: true
+
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lobby-sso-evidence
+          path: docs/screenshots/lobby-sso
+          if-no-files-found: ignore
