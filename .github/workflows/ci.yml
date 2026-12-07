@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm test -- --watchAll=false
+        env:
+          CI: true
+
+      - run: npm run test:server
+
+      - run: npm run build
+        env:
+          CI: true
+
+      - run: npx playwright install --with-deps chromium firefox webkit
+
+      - run: npm run test:e2e
+        env:
+          CI: true
+
+      - run: npm run test:lobby
+        env:
+          CI: true
+
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lobby-sso-evidence
+          path: docs/screenshots/lobby-sso
+          if-no-files-found: ignore

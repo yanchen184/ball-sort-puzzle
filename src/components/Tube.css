@@ -3,6 +3,9 @@
   width: 60px;
   height: 240px;
   margin: 6px; /* 從 8px 減小為 6px 以使管子排列更密集 */
+  box-sizing: border-box;
+  flex: 0 1 auto;
+  min-width: 44px;
   cursor: pointer;
   transition: transform 0.2s, box-shadow 0.3s;
   display: flex;
@@ -182,7 +185,7 @@
 /* 超小屏幕設備 */
 @media (max-width: 480px) {
   .tube {
-    width: 38px; /* 更小 */
+    width: 44px;
     height: 180px;
     margin: 2px; /* 非常小的間距 */
   }
@@ -192,7 +195,7 @@
   }
   
   .tube-bottom {
-    width: 38px;
+    width: 44px;
     height: 12px;
   }
   
@@ -205,9 +208,9 @@
 /* 極小屏幕設備 */
 @media (max-width: 350px) {
   .tube {
-    width: 32px; /* 極小 */
+    width: 44px;
     height: 170px;
-    margin: 1px; /* 最小間距 */
+    margin: 0;
   }
   
   .tube-content {
@@ -216,16 +219,32 @@
   }
   
   .tube-bottom {
-    width: 32px;
+    width: 44px;
     height: 10px;
   }
   
   .ball, .empty-space {
-    width: 28px;
-    height: 28px;
+    width: 32px;
+    height: 32px;
   }
   
   .ball {
     border-width: 1px;
   }
+}
+
+/* 管子縮窄時球與底座跟著管寬縮小 */
+.tube-bottom {
+  max-width: 100%;
+}
+
+.ball,
+.empty-space {
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+}
+
+.ball {
+  max-width: calc(100% - 2px);
 }

@@ -1,0 +1,154 @@
+{
+  "run": "mxd2p1ac",
+  "lobby": "http://localhost:8849",
+  "api": "http://localhost:8843",
+  "checks": {
+    "login": {
+      "lobbySession": "阿明",
+      "playerName": "阿明"
+    },
+    "reloadKeepsPuzzle": {
+      "puzzleId": "842423f0-5f06-44c4-b199-0cfbeedef6d5",
+      "moveCount": 1,
+      "same": true
+    },
+    "identity": {
+      "otherAccountMove": {
+        "status": 409,
+        "body": {
+          "error": "這局已不存在或已被取代"
+        }
+      },
+      "otherAccountUndo": {
+        "status": 409,
+        "body": {
+          "error": "這局已不存在或已被取代"
+        }
+      },
+      "nameFromRequestIgnored": {
+        "id": "517d2514-773e-43bf-8c57-810531c637e5",
+        "name": "小美"
+      },
+      "ownerPuzzleUnchanged": true
+    },
+    "undo": {
+      "moveCount": 0,
+      "backToOpening": true
+    },
+    "fullGame": {
+      "clickedMoves": 11,
+      "result": {
+        "moves": 11,
+        "seconds": 9
+      },
+      "stats": {
+        "played": 1,
+        "solved": 1,
+        "best": {
+          "BEGINNER": {
+            "moves": 11,
+            "time": 9
+          }
+        }
+      },
+      "moveAfterSolved": {
+        "status": 409,
+        "body": {
+          "error": "這局已經完成"
+        }
+      }
+    },
+    "abandon": {
+      "stats": {
+        "played": 2,
+        "solved": 1,
+        "best": {
+          "BEGINNER": {
+            "moves": 11,
+            "time": 9
+          }
+        }
+      },
+      "newPuzzleId": "29319c0f-1657-4de3-9b9b-dd1b0e8d445c"
+    },
+    "badTickets": {
+      "missing": {
+        "status": 401,
+        "body": {
+          "error": "缺少大廳票證"
+        }
+      },
+      "garbage": {
+        "status": 401,
+        "body": {
+          "error": "票證格式錯誤"
+        }
+      },
+      "tamperedSignature": {
+        "status": 401,
+        "body": {
+          "error": "票證簽章無效"
+        }
+      },
+      "swappedAccount": {
+        "status": 401,
+        "body": {
+          "error": "票證簽章無效"
+        }
+      },
+      "otherGame": {
+        "status": 401,
+        "body": {
+          "error": "票證不是給這款遊戲的"
+        }
+      },
+      "unknownKey": {
+        "status": 401,
+        "body": {
+          "error": "找不到對應的大廳公鑰"
+        }
+      }
+    },
+    "replay": {
+      "firstStatus": 200,
+      "second": {
+        "status": 401,
+        "body": {
+          "error": "票證已使用過"
+        }
+      }
+    },
+    "uiBadTicket": {
+      "shown": "票證簽章無效",
+      "retrySignedIn": true
+    },
+    "logout": {
+      "session": {
+        "user": null
+      },
+      "ticketStatus": 401,
+      "usedTicketReplay": {
+        "status": 401,
+        "body": {
+          "error": "票證已使用過"
+        }
+      },
+      "unusedTicketFirstUse": 200,
+      "unusedTicketSecondUse": {
+        "status": 401,
+        "body": {
+          "error": "票證已使用過"
+        }
+      }
+    },
+    "relogin": {
+      "stats": "戰績：2 局 完成 1 局｜入門最佳：11 步／0:09",
+      "puzzleId": "29319c0f-1657-4de3-9b9b-dd1b0e8d445c"
+    },
+    "mobile": {
+      "viewport": "390x844",
+      "signedOutNoHorizontalScroll": true,
+      "boardNoHorizontalScroll": true
+    }
+  }
+}

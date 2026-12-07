@@ -1,7 +1,7 @@
 import React from 'react';
 import './Tube.css';
 
-const Tube = ({ balls, isSelected, isHinted, isSource, onClick }) => {
+const Tube = ({ balls, isSelected, isHinted, isSource, onClick, testId }) => {
   // 試管的容量，在這裡設置為固定值
   const capacity = 4;
   
@@ -17,6 +17,7 @@ const Tube = ({ balls, isSelected, isHinted, isSource, onClick }) => {
   return (
     <div 
       className={tubeClass} 
+      data-testid={testId}
       onClick={onClick}
     >
       <div className="tube-content">
