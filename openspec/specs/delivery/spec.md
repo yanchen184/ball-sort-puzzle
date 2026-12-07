@@ -2,34 +2,27 @@
 
 ## Purpose
 
-建置與部署。程式基準為 `26b9d89`（v1.11.0），加上 2026-12-06 的修正 `fix-resume-save-and-build`、`fix-controls-theme-deploy-guard`。本檔描述目前行為；名稱以「缺口」開頭的需求是已知錯誤，不是目標，修正時應改寫。
+建置與部署。程式基準為 `26b9d89`（v1.11.0），加上 2026-12-06 的修正 `fix-resume-save-and-build`、`fix-controls-theme-deploy-guard`，以及 2026-12-07 改為部署到 Cloudflare。本檔描述目前行為。
 
 ## Requirements
 
 ### Requirement: 部署條件
-`deploy.yml` SHALL 只能手動觸發（`workflow_dispatch`），且輸入 `overwrite-gh-pages` 才執行；執行時以 Node 24 跑 `npm ci`、`CI=true` 測試與建置，全部成功才發佈到 `gh-pages`，並刪除原有檔案。
+`deploy.yml` SHALL 在推送到 `main` 或手動觸發（`workflow_dispatch`）時執行：以 Node 24 跑 `npm ci`、`CI=true` 前端測試、服務端測試與建置，全部成功才用 wrangler 把前端與 `ball-sort-api` 一起部署到 Cloudflare（`https://ballsort.yanchen.app`），並確認 `/version.txt` 是這次的 commit、`/api/me` 不帶票回 401。不再發佈到 `gh-pages`。
 
-#### Scenario: 合併或推送到 main（DELIVERY-1）
-- **WHEN** 推送到任何分支，或開 PR
+#### Scenario: 推送到 main（DELIVERY-1）
+- **WHEN** 推送到 `main`
+- **THEN** 測試、建置通過後部署到 Cloudflare，並驗證線上版本與 API
+
+#### Scenario: 開 PR 或推送到其他分支（DELIVERY-1）
+- **WHEN** 開 PR 或推送到 `main` 以外的分支
 - **THEN** 不觸發部署
 
-#### Scenario: 手動觸發但未輸入確認字串（DELIVERY-1）
-- **WHEN** 手動執行 `deploy.yml`，確認欄不是 `overwrite-gh-pages`
-- **THEN** 部署工作略過
+### Requirement: 正式網址
+前端 SHALL 放在 `https://ballsort.yanchen.app` 根路徑；`/api/*` 由 Worker 處理，其餘路徑由 `build/` 靜態檔提供。建置時 `.env.production` 設定 `REACT_APP_BALLSORT_API=https://ballsort.yanchen.app` 與 `REACT_APP_LOBBY_ORIGIN=https://game.yanchen.app`。舊的 `https://yanchen184.github.io/ball-sort-puzzle/` 不再更新。
 
-### Requirement: 缺口：公開網址無法使用
-目前 README 的公開網址 SHALL 回 404。
-
-#### Scenario: 開啟公開網址（指令檢查）
-- **WHEN** 開啟 `https://yanchen184.github.io/ball-sort-puzzle/`
-- **THEN** 回 404
-
-### Requirement: 缺口：最後部署的版本無法開啟
-`gh-pages` 的 `22a1f8d`（v2.0.3）SHALL 顯示空白頁。
-
-#### Scenario: 在本機開啟部署檔（瀏覽器檢查）
-- **WHEN** 以相同路徑在本機提供 `22a1f8d` 的檔案並開啟
-- **THEN** 出現 React error #185，畫面空白
+#### Scenario: 開啟正式網址（指令檢查）
+- **WHEN** 開啟 `https://ballsort.yanchen.app/`
+- **THEN** 回 200 並顯示倒球；`/api/me` 不帶票回 401「缺少大廳票證」
 
 ### Requirement: 乾淨建置
 `CI=true npm run build` SHALL 在 Git Bash 與 Windows 預設 shell 都成功，且沒有 ESLint 警告；依賴版本以提交的 `package-lock.json` 為準。
@@ -53,8 +46,8 @@
 
 | 條件 | 證據 | 狀態 |
 |---|---|---|
-| 部署條件、PR 檢查 | `src/__tests__/delivery.test.js`（DELIVERY-1、2）讀取 `deploy.yml`、`ci.yml`；PR #4 的 `ci.yml`（Ubuntu、Node 24） | 通過；DELIVERY-1 在原本的 `deploy.yml` 上失敗；`deploy.yml` 未觸發 |
+| 部署條件、PR 檢查 | `src/__tests__/delivery.test.js`（DELIVERY-1、2）讀取 `deploy.yml`、`ci.yml` | 通過 |
 | 乾淨建置 | 2026-12-06 在 Git Bash 與 Windows PowerShell 執行 `CI=true npm run build`，本機 Node 24 | 通過 |
-| 公開網址、部署檔 | 2026-12-05 實際執行 | 缺口已重現 |
+| 正式網址 | `deploy.yml` 最後一步；正式環境驗收紀錄見 `docs/lobby-sso.md` | 見該文件 |
 
-合併到 main 不會部署。手動執行 `deploy.yml` 並輸入 `overwrite-gh-pages` 會以所選分支的建置覆蓋 `gh-pages` 上的 v2.0.3；`npm run deploy` 也會發佈到 `gh-pages`。v2.0.3 保存在 tag `backup/20261206/gh-pages`。
+`gh-pages` 上的 v2.0.3 保存在 tag `backup/20261206/gh-pages`。

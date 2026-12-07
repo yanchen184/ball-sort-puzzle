@@ -12,5 +12,5 @@ export const API_PORT = Number(process.env.LOBBY_UI_API_PORT || 8843);
 export const API_ORIGIN = `http://localhost:${API_PORT}`;
 export const GAME_PORT = Number(process.env.LOBBY_UI_GAME_PORT || 3184);
 export const GAME_ORIGIN = `http://localhost:${GAME_PORT}`;
-export const GAME_BASE = `${GAME_ORIGIN}/ball-sort-puzzle/`;
+export const GAME_BASE = `${GAME_ORIGIN}/`;
 export const SCREENSHOT_DIR = 'docs/screenshots/lobby-sso';

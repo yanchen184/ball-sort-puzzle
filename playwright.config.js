@@ -8,7 +8,7 @@ module.exports = defineConfig({
   forbidOnly: !!process.env.CI,
   reporter: process.env.CI ? 'line' : 'list',
   use: {
-    baseURL: `http://localhost:${PORT}/ball-sort-puzzle/`,
+    baseURL: `http://localhost:${PORT}/`,
     trace: 'retain-on-failure',
   },
   projects: [
@@ -25,7 +25,7 @@ module.exports = defineConfig({
   ],
   webServer: {
     command: 'npm start',
-    url: `http://localhost:${PORT}/ball-sort-puzzle/`,
+    url: `http://localhost:${PORT}/`,
     env: { BROWSER: 'none', PORT: String(PORT) },
     reuseExistingServer: !process.env.CI,
     timeout: 120000,
