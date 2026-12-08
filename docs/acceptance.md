@@ -107,3 +107,5 @@
 | PROD-1 | PR checks 全綠後合併 main，deploy workflow 成功 | ✅ PR #9 合併，deploy run 48016879639 成功；`https://ballsort.yanchen.app/version.txt` = `b654056`（main） |
 | PROD-2 | `curl` 正式 API：未帶票證回 401、CORS 白名單正確 | ✅ `/api/me` 未帶票證 401、假票證 401「票證格式錯誤」；Origin `https://ballsort.yanchen.app` 預檢 204 並回 Allow-Origin；`https://evil.example` 403 |
 | PROD-3 | 從 `https://game.yanchen.app` 以既有帳號進入倒球，開局 → 解完 → 戰績更新（round-trip） | ✅ 2026-12-08 既有帳號登入大廳，點倒球卡片進入；桌機 1440 與手機 390 各解完一局入門（11 步 = 參考步數），完成局數 0→1→2，重新整理後仍為 2，無橫向捲動。截圖與結果：`docs/screenshots/prod-2026-12-08/`（帳號名稱已遮蔽） |
+| PROD-4 | PLAY-M4 難度梯度合併部署 | ✅ PR #11 checks 全綠後合併 main，deploy run 48021200621 成功；`https://ballsort.yanchen.app/version.txt` = `08594b0`（main） |
+| PROD-5 | 從 `https://game.yanchen.app` 以既有帳號在正式站各解完一局中等與噩夢，盤面符合新難度表、戰績更新（round-trip） | ✅ 2026-12-08 桌機 1440：中等 11 管／8 色／3 空管，28 步解完（參考 28）；噩夢 18 管／15 色／3 空管，57 步解完（參考 57）；完成局數 2→3→4，重新整理後仍為 4，無橫向捲動。截圖與結果：`docs/screenshots/prod-2026-12-08-difficulty/`（帳號名稱已遮蔽） |
