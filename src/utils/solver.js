@@ -135,6 +135,49 @@ export const solve = (start, { maxNodes = 200000, weight = 2 } = {}) => {
   return { status: 'unsolvable', explored: seen.size };
 };
 
+/**
+ * 深度優先窮舉（與 solve 同一套剪枝與狀態去重），用來判定有解／無解。
+ * 狀態空間走完仍沒解完即 unsolvable；超過 maxNodes 為 unknown。
+ */
+export const searchExhaustive = (start, { maxNodes = 3000000 } = {}) => {
+  if (isSolved(start)) return { status: 'solved', moves: [], explored: 0 };
+  const seen = new Set([keyOf(start)]);
+  const stack = [{ tubes: start, moves: candidateMoves(start), next: 0, move: null }];
+  while (stack.length > 0) {
+    const frame = stack[stack.length - 1];
+    if (frame.next >= frame.moves.length) {
+      stack.pop();
+      continue;
+    }
+    const move = frame.moves[frame.next];
+    frame.next += 1;
+    const tubes = applyMove(frame.tubes, move);
+    const key = keyOf(tubes);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    if (isSolved(tubes)) {
+      return { status: 'solved', moves: [...stack.slice(1).map((f) => f.move), move], explored: seen.size };
+    }
+    if (seen.size > maxNodes) return { status: 'unknown', explored: seen.size };
+    stack.push({ tubes, moves: candidateMoves(tubes), next: 0, move });
+  }
+  return { status: 'unsolvable', explored: seen.size };
+};
+
+/**
+ * 出題用的有解證明：先用 A* 找參考解；A* 超出節點上限時改用窮舉判定。
+ * @returns {{ status: 'solved', moves, par: number|null } | { status: 'unsolvable' | 'unknown' }}
+ *   par 為 A* 解法步數；只有窮舉找到解時為 null（證明有解，但沒有可當參考的短解）。
+ */
+export const proveSolvable = (start, { reference = { maxNodes: 200000, weight: 2 }, exhaustive } = {}) => {
+  const result = solve(start, reference);
+  if (result.status === 'solved') return { status: 'solved', moves: result.moves, par: result.moves.length };
+  if (result.status === 'unsolvable') return { status: 'unsolvable' };
+  const full = searchExhaustive(start, exhaustive);
+  if (full.status === 'solved') return { status: 'solved', moves: full.moves, par: null };
+  return { status: full.status };
+};
+
 const HINT_BUDGET = { maxNodes: 50000, weight: 2 };
 
 /** 沒完成、也沒有任何一步能倒。 */

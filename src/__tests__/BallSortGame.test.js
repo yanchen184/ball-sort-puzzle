@@ -107,7 +107,7 @@ test('PLAY-6b 確認換難度就開新局', () => {
   fireEvent.click(screen.getByTestId('difficulty-confirm'));
   expect(level()).toHaveValue('HARD');
   expect(moves()).toHaveTextContent('0');
-  expect(document.querySelectorAll('.tube')).toHaveLength(11);
+  expect(document.querySelectorAll('.tube')).toHaveLength(13);
 });
 
 test('PLAY-7 接續對話框顯示存檔內容，按繼續後沿用步數與盤面', () => {
@@ -160,7 +160,7 @@ test('PLAY-12 沒走步時換難度直接開新局，盤面符合新難度', () 
   fireEvent.change(level(), { target: { value: 'HARD' } });
   expect(screen.queryByTestId('difficulty-dialog')).toBeNull();
   expect(level()).toHaveValue('HARD');
-  expect(document.querySelectorAll('.tube')).toHaveLength(11);
+  expect(document.querySelectorAll('.tube')).toHaveLength(13);
   expect(saved().difficulty).toBe('HARD');
 });
 

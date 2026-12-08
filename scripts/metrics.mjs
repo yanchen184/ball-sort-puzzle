@@ -92,10 +92,27 @@ const measureLevel = (difficulty) => {
   };
 };
 
+/** PLAY-M4 每級目標區間：[隨機 bot 解完率下限, 上限]、[參考步數中位數下限, 上限]（含端點）。 */
+export const PLAY_M4_TARGETS = {
+  BEGINNER: { random: [90, 100], par: [10, 17] },
+  EASY: { random: [75, 97], par: [17, 25] },
+  MEDIUM: { random: [50, 80], par: [24, 32] },
+  HARD: { random: [30, 55], par: [32, 40] },
+  EXPERT: { random: [20, 42], par: [37, 45] },
+  MASTER: { random: [12, 30], par: [40, 48] },
+  INSANE: { random: [5, 18], par: [45, 54] },
+  NIGHTMARE: { random: [0, 6], par: [52, 64] },
+};
+
+const within = (value, [low, high]) => value >= low && value <= high;
+
 const judge = (levels) => {
   const medians = LEVELS.map((level) => levels[level].parMedian);
-  const hardLevels = LEVELS.slice(LEVELS.indexOf('MEDIUM'));
-  const gaps = hardLevels.map((level) => levels[level].greedySolvedRate - levels[level].randomSolvedRate);
+  const randoms = LEVELS.map((level) => levels[level].randomSolvedRate);
+  const inRange = LEVELS.every((level) =>
+    within(levels[level].randomSolvedRate, PLAY_M4_TARGETS[level].random)
+    && within(levels[level].parMedian, PLAY_M4_TARGETS[level].par));
+  const randomDecreasing = randoms.every((rate, i) => i === 0 || rate < randoms[i - 1]);
   return {
     'PLAY-M1': { rule: '題庫可解率 = 100%', pass: LEVELS.every((level) => levels[level].solvableRate === 100) },
     'PLAY-M2': { rule: '參考步數中位數隨難度嚴格遞增', value: medians, pass: medians.every((m, i) => i === 0 || m > medians[i - 1]) },
@@ -105,9 +122,9 @@ const judge = (levels) => {
       pass: levels.BEGINNER.randomSolvedRate >= 50 && levels.NIGHTMARE.randomSolvedRate <= 5,
     },
     'PLAY-M4': {
-      rule: '中等以上每個難度：貪婪 − 隨機解完率 ≥ 30 個百分點',
-      value: Object.fromEntries(hardLevels.map((level, i) => [level, Math.round(gaps[i] * 10) / 10])),
-      pass: gaps.every((gap) => gap >= 30),
+      rule: '隨機 bot 解完率隨難度嚴格遞減；每級隨機解完率與參考步數中位數落在目標區間',
+      value: Object.fromEntries(LEVELS.map((level) => [level, { random: levels[level].randomSolvedRate, par: levels[level].parMedian }])),
+      pass: randomDecreasing && inRange,
     },
     'PLAY-M5': {
       rule: '隨機 bot 死局率：噩夢 > 入門',

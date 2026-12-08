@@ -1,7 +1,7 @@
 import { canMove, createRng, generatePuzzle, isSolved } from '../utils/gameUtils';
 import { PUZZLE_BANK } from '../utils/puzzleBank';
 import { puzzleFromSeed } from '../utils/puzzles';
-import { applyMove, getHint, isDeadEnd, solve } from '../utils/solver';
+import { applyMove, getHint, isDeadEnd, proveSolvable, searchExhaustive, solve } from '../utils/solver';
 import { G, R } from '../testSupport/puzzles';
 
 const B = '#2196F3';
@@ -42,6 +42,58 @@ test('LOG-6 求解器的有解／無解判定與無剪枝窮舉一致（小盤 8
   });
   expect(solvable).toBeGreaterThan(0);
   expect(unsolvable).toBeGreaterThan(0);
+});
+
+const replaysToSolved = (start, moves) => {
+  let tubes = start;
+  for (const move of moves) {
+    if (!canMove(tubes, move.from, move.to)) return false;
+    tubes = applyMove(tubes, move);
+  }
+  return isSolved(tubes);
+};
+
+test('PLAY-M4 窮舉判定與無剪枝窮舉一致，找到的解逐步重放可解完（小盤 80 例）', () => {
+  const rng = createRng(7);
+  SMALL.forEach(([tubes, colors, empty]) => {
+    for (let i = 0; i < 20; i += 1) {
+      const board = generatePuzzle(tubes, colors, empty, 4, rng);
+      const result = searchExhaustive(board);
+      expect(result.status).toBe(bruteForceSolvable(board) ? 'solved' : 'unsolvable');
+      if (result.status === 'solved') expect(replaysToSolved(board, result.moves)).toBe(true);
+    }
+  });
+});
+
+test('PLAY-M4 proveSolvable：A* 解得出時 par 為解法步數；無解盤回報 unsolvable；超出預算回報 unknown', () => {
+  const rng = createRng(11);
+  let proved = 0;
+  let unsolvable = 0;
+  for (let i = 0; i < 40; i += 1) {
+    const board = generatePuzzle(5, 4, 1, 4, rng);
+    const result = proveSolvable(board);
+    if (result.status === 'solved') {
+      proved += 1;
+      expect(result.par).toBe(result.moves.length);
+      expect(replaysToSolved(board, result.moves)).toBe(true);
+    } else {
+      unsolvable += 1;
+      expect(result.status).toBe('unsolvable');
+      expect(bruteForceSolvable(board)).toBe(false);
+    }
+  }
+  expect(proved).toBeGreaterThan(0);
+  expect(unsolvable).toBeGreaterThan(0);
+  const big = puzzleFromSeed('NIGHTMARE', PUZZLE_BANK.NIGHTMARE[0][0]);
+  expect(proveSolvable(big, { reference: { maxNodes: 1 }, exhaustive: { maxNodes: 1 } }).status).toBe('unknown');
+});
+
+test('PLAY-M4 A* 超出預算時改用窮舉證明有解，par 為 null', () => {
+  const board = puzzleFromSeed('BEGINNER', PUZZLE_BANK.BEGINNER[0][0]);
+  const result = proveSolvable(board, { reference: { maxNodes: 1 } });
+  expect(result.status).toBe('solved');
+  expect(result.par).toBeNull();
+  expect(replaysToSolved(board, result.moves)).toBe(true);
 });
 
 describe('LOG-7 提示', () => {

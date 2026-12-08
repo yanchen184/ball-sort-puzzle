@@ -107,7 +107,7 @@
 | 項目 | 證據 |
 |---|---|
 | 驗票、`jti` 一次性、隔離、戰績、CORS、請求限制 | `server/test/*.test.js`，`npm run test:server` 35 項通過 |
-| 畫面行為（登入、名稱唯讀、難度跟隨盤面、選管、錯誤、登出） | `src/__tests__/LobbyPuzzle.test.js`；前端 jest 共 94 項通過（2026-12-08） |
+| 畫面行為（登入、名稱唯讀、難度跟隨盤面、選管、錯誤、登出） | `src/__tests__/LobbyPuzzle.test.js`；前端 jest 共 97 項通過（2026-12-08） |
 | LOBBY-1 到 LOBBY-11 端對端 | `tests/lobby/roundtrip.ui.mjs`，`npm run test:lobby` 通過，CI 每個 PR 都跑；測試大廳的來源規則、遊戲清單、登入頁與 SDK 取自 game-lobby main ad2d1fa（`tests/lobby/lobby-ad2d1fa/`）；截圖與 `roundtrip.json` 在 `docs/screenshots/lobby-sso/` |
 | 本機模式不受影響 | `npx playwright test` 33 項通過 |
 | Worker 可打包 | `wrangler deploy --dry-run` 成功，綁定 `PLAYERS` Durable Object |
