@@ -6,7 +6,8 @@ routes = [{ pattern = "ballsort.yanchen.app", custom_domain = true }]
 
 [assets]
 directory = "../build"
-run_worker_first = ["/api/*"]
+run_worker_first = ["/api/*", "/media/*"]
+binding = "ASSETS"
 
 [vars]
 LOBBY_ORIGIN = "https://game.yanchen.app"
