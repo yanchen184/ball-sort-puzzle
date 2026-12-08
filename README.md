@@ -6,6 +6,24 @@
 
 [ballsort.yanchen.app](https://ballsort.yanchen.app)（從遊戲王大廳 game.yanchen.app 點「倒球」卡片進入大廳帳號模式）
 
+## 影片
+
+| 影片 | 長度 | 內容 |
+|------|------|------|
+| [驗收片](https://ballsort.yanchen.app/media/ball-sort-acceptance.mp4) | 1:01 | 正式環境：大廳登入 → 點「倒球」→ 入門局玩到結算 → 戰績更新 → 登出 |
+| [宣傳片](https://ballsort.yanchen.app/media/ball-sort-promo.mp4) | 0:58 | 困難盤面、提示、復原、解到結算 |
+
+播放頁：[html.yanchen.app/ball-sort-videos](https://html.yanchen.app/ball-sort-videos/)
+
+![宣傳片結算畫面](docs/images/vdd-promo-result.png)
+
+錄影與剪輯腳本在 `vdd/`（Playwright 錄正式站、ffmpeg 疊字幕）：
+
+```bash
+node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON vdd/record-acceptance.mjs <帳號檔> vdd/out/acceptance
+node vdd/compose-acceptance.mjs vdd/out/acceptance
+```
+
 ## 版本更新
 
 - v1.11.0 - 完全重構試管佈局為嚴格的兩行，解決多管子溢出的問題
