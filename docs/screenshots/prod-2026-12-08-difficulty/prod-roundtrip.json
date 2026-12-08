@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-08T08:39:09.136Z",
+  "entry": "lobby card",
+  "viewport": "desktop-1440",
+  "rounds": [
+    {
+      "difficulty": "MEDIUM",
+      "tubes": 11,
+      "colors": 8,
+      "emptyTubes": 3,
+      "par": 28,
+      "moves": 28,
+      "solvedBefore": 2,
+      "solvedAfter": 3,
+      "result": "完成！28 步、0:07",
+      "noHorizontalScroll": true
+    },
+    {
+      "difficulty": "NIGHTMARE",
+      "tubes": 18,
+      "colors": 15,
+      "emptyTubes": 3,
+      "par": 57,
+      "moves": 57,
+      "solvedBefore": 3,
+      "solvedAfter": 4,
+      "result": "完成！57 步、0:14",
+      "noHorizontalScroll": true
+    }
+  ],
+  "login": 200,
+  "identity": "player name matches lobby name",
+  "version": "08594b080ce0f5c304ad5e554bf4824d49344398",
+  "solvedAfterReload": 4
+}
