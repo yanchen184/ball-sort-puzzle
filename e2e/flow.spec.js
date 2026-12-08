@@ -1,17 +1,12 @@
 const { test, expect } = require('@playwright/test');
 
 const SAVE_KEY = 'ballSortGame';
+const HOME = './#local';
 const A = '#FF5252';
 const B = '#4CAF50';
 const C = '#2196F3';
 
 const press = (locator, hasTouch) => (hasTouch ? locator.tap() : locator.click());
-
-// 開發伺服器的 React.StrictMode 會讓初始化 effect 執行兩次，接續提示會連跳兩個 confirm
-let acceptDialogs = false;
-const answerDialogs = (accept) => {
-  acceptDialogs = accept;
-};
 
 const savedGame = (page) => page.evaluate((key) => JSON.parse(localStorage.getItem(key)), SAVE_KEY);
 
@@ -30,32 +25,39 @@ const expectNoHorizontalScroll = async (page) => {
   expect(scrollWidth).toBe(clientWidth);
 };
 
+const moves = (page) => page.getByTestId('stat-moves');
+
 let pageErrors = [];
+let nativeDialogs = [];
 
 test.beforeEach(async ({ page }) => {
   pageErrors = [];
-  acceptDialogs = false;
+  nativeDialogs = [];
   page.on('pageerror', (error) => pageErrors.push(error.message));
-  page.on('dialog', (dialog) => (acceptDialogs ? dialog.accept() : dialog.dismiss()));
+  page.on('dialog', (dialog) => {
+    nativeDialogs.push(dialog.type());
+    dialog.dismiss();
+  });
 });
 
 test.afterEach(() => {
   expect(pageErrors).toEqual([]);
+  expect(nativeDialogs).toEqual([]);
 });
 
-test('FLOW-1 新玩家：換主題、換難度、提示走一步、撤銷、取消換難度、重新整理接續、重新開始', async ({ page, hasTouch }) => {
-  await page.goto('./');
+test('FLOW-1 新玩家：換主題、換難度、提示走一步、復原、取消換難度、重新整理接續、重玩本題', async ({ page, hasTouch }) => {
+  await page.goto(HOME);
   const tubes = page.locator('.tube');
   await expect(tubes).toHaveCount(9);
-  await expect(page.getByText('難度: 簡單')).toBeVisible();
+  await expect(page.getByTestId('difficulty')).toHaveValue('EASY');
+  await expect(page.getByTestId('stat-par')).not.toHaveText('—');
   await expectNoHorizontalScroll(page);
 
   await press(page.getByRole('button', { name: '切換到深色模式' }), hasTouch);
   await expect(page.locator('body')).toHaveClass('dark');
 
-  await page.selectOption('select', 'BEGINNER');
+  await page.getByTestId('difficulty').selectOption('BEGINNER');
   await expect(tubes).toHaveCount(7);
-  await expect(page.getByText('難度: 入門')).toBeVisible();
 
   await press(page.getByRole('button', { name: '提示' }), hasTouch);
   const hinted = await tubes.evaluateAll((nodes) => ({
@@ -69,65 +71,70 @@ test('FLOW-1 新玩家：換主題、換難度、提示走一步、撤銷、取�
   await press(tubes.nth(hinted.from), hasTouch);
   await expect(tubes.nth(hinted.from)).toHaveClass(/selected/);
   await press(tubes.nth(hinted.to), hasTouch);
-  await expect(page.getByText('步數: 1')).toBeVisible();
+  await expect(moves(page)).toHaveText('1');
   await expect(page.locator('.tube.hinted')).toHaveCount(0);
   await expect.poll(async () => (await savedGame(page)).tubes[hinted.to][0]).toBe(before[hinted.from][0]);
 
-  await press(page.getByRole('button', { name: '撤銷' }), hasTouch);
-  await expect(page.getByText('步數: 0')).toBeVisible();
+  await press(page.getByRole('button', { name: '復原一步' }), hasTouch);
+  await expect(moves(page)).toHaveText('0');
   await expect.poll(async () => (await savedGame(page)).tubes).toEqual(before);
 
   await press(tubes.nth(hinted.from), hasTouch);
   await press(tubes.nth(hinted.to), hasTouch);
-  await expect(page.getByText('步數: 1')).toBeVisible();
+  await expect(moves(page)).toHaveText('1');
 
-  answerDialogs(false);
-  await page.selectOption('select', 'NIGHTMARE');
-  await expect(page.getByText('難度: 入門')).toBeVisible();
-  await expect(page.getByText('步數: 1')).toBeVisible();
+  await page.getByTestId('difficulty').selectOption('NIGHTMARE');
+  const dialog = page.getByTestId('difficulty-dialog');
+  await expect(dialog).toBeInViewport({ ratio: 1 });
+  await press(page.getByTestId('difficulty-cancel'), hasTouch);
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByTestId('difficulty')).toHaveValue('BEGINNER');
+  await expect(moves(page)).toHaveText('1');
 
   const beforeReload = (await savedGame(page)).tubes;
-  answerDialogs(true);
   await page.reload();
-  await expect(page.getByText('步數: 1')).toBeVisible();
-  await expect(page.getByText('難度: 入門')).toBeVisible();
+  await expect(page.getByTestId('resume-dialog')).toContainText('已走 1 步');
+  await press(page.getByTestId('resume-yes'), hasTouch);
+  await expect(moves(page)).toHaveText('1');
+  await expect(page.getByTestId('difficulty')).toHaveValue('BEGINNER');
   await expect(page.locator('body')).toHaveClass('dark');
   expect((await savedGame(page)).tubes).toEqual(beforeReload);
 
-  await press(page.getByRole('button', { name: '重新開始' }), hasTouch);
-  await expect(page.getByText('步數: 0')).toBeVisible();
-  await expect(page.getByRole('button', { name: '撤銷' })).toBeDisabled();
+  await press(page.getByRole('button', { name: '重玩本題' }), hasTouch);
+  await expect(moves(page)).toHaveText('0');
+  await expect.poll(async () => (await savedGame(page)).tubes).toEqual(before);
+  await expect(page.getByRole('button', { name: '復原一步' })).toBeDisabled();
 });
 
-test('FLOW-2 接續入門殘局走完三步：結算在畫面內、顯示新記錄，繼續遊戲後顯示最佳成績', async ({ page, hasTouch }) => {
+test('FLOW-2 接續入門殘局走完三步：結算對話框在畫面內、顯示新紀錄，按新題目後顯示最佳成績', async ({ page, hasTouch }) => {
   await seedOnce(page, {
     tubes: [[A], [A], [A], [A], [B, B, B, B], [C, C, C, C], []],
     moveCount: 0,
     difficulty: 'BEGINNER',
     moves: [],
     gameTime: 0,
+    par: 3,
   });
-  answerDialogs(true);
-  await page.goto('./');
+  await page.goto(HOME);
+  await press(page.getByTestId('resume-yes'), hasTouch);
   const tubes = page.locator('.tube');
   await expect(tubes).toHaveCount(7);
-  await expect(page.getByText('難度: 入門')).toBeVisible();
+  await expect(page.getByTestId('difficulty')).toHaveValue('BEGINNER');
 
   for (const from of [1, 2, 3]) {
     await press(tubes.nth(from), hasTouch);
     await press(tubes.nth(0), hasTouch);
   }
 
-  const win = page.locator('.win-message');
-  await expect(win).toBeInViewport({ ratio: 1 });
-  await expect(win.getByText('移動次數: 3 步')).toBeVisible();
-  await expect(win.getByText('新記錄')).toBeVisible();
-  await expect(page.getByRole('button', { name: '提示' })).toBeDisabled();
+  const result = page.getByTestId('result-dialog');
+  await expect(result).toBeInViewport({ ratio: 1 });
+  await expect(page.getByTestId('result-moves')).toContainText('3');
+  await expect(result.getByText('新紀錄！')).toBeVisible();
   expect(await page.evaluate((key) => localStorage.getItem(key), SAVE_KEY)).toBeNull();
 
-  await press(win.getByRole('button', { name: '繼續遊戲' }), hasTouch);
-  await expect(win).toHaveCount(0);
-  await expect(page.getByText('步數: 0')).toBeVisible();
-  await expect(page.getByText(/最佳: 3步/)).toBeVisible();
+  await press(page.getByTestId('result-next'), hasTouch);
+  await expect(result).toHaveCount(0);
+  await expect(moves(page)).toHaveText('0');
+  await expect(page.getByTestId('high-score')).toHaveText('3');
   await expectNoHorizontalScroll(page);
 });

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import './App.css';
 import BallSortGame from './components/BallSortGame';
 import LobbyPuzzle from './components/LobbyPuzzle';
+import ThemeToggle from './components/ThemeToggle';
 import { BALLSORT_API } from './lobby/lobbyClient';
 
 const LOBBY_HASH = '#lobby';
@@ -21,14 +22,17 @@ function App() {
     <div className="App">
       <header className="App-header">
         <h1>試管倒球遊戲</h1>
+        <div className="header-actions">
+          {BALLSORT_API && (
+            <nav className="mode-tabs" aria-label="遊戲模式">
+              <a href={LOCAL_HASH} data-testid="mode-local" aria-current={mode === 'local' ? 'page' : undefined}>本機遊戲</a>
+              <a href={LOBBY_HASH} data-testid="mode-lobby" aria-current={mode === 'lobby' ? 'page' : undefined}>大廳帳號</a>
+            </nav>
+          )}
+          <ThemeToggle />
+        </div>
       </header>
       <main>
-        {BALLSORT_API && (
-          <nav className="mode-tabs" aria-label="遊戲模式">
-            <a href={LOCAL_HASH} data-testid="mode-local" aria-current={mode === 'local' ? 'page' : undefined}>本機遊戲</a>
-            <a href={LOBBY_HASH} data-testid="mode-lobby" aria-current={mode === 'lobby' ? 'page' : undefined}>大廳帳號</a>
-          </nav>
-        )}
         {mode === 'lobby' ? <LobbyPuzzle /> : <BallSortGame />}
       </main>
       <footer className="App-footer">

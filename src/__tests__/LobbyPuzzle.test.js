@@ -79,7 +79,7 @@ describe('LobbyPuzzle 大廳帳號模式', () => {
 
     fireEvent.click(screen.getByTestId('lobby-tube-0'));
     fireEvent.click(screen.getByTestId('lobby-tube-2'));
-    await waitFor(() => expect(screen.getByTestId('lobby-moves')).toHaveTextContent('步數 1'));
+    await waitFor(() => expect(screen.getByTestId('lobby-moves')).toHaveTextContent('1'));
     expect(client.sendMove).toHaveBeenCalledWith('p1', 0, 2);
     expect(screen.getByTestId('lobby-undo')).toBeEnabled();
   });
@@ -100,9 +100,43 @@ describe('LobbyPuzzle 大廳帳號模式', () => {
     client.sendMove.mockRejectedValue(new client.LobbyApiError(400, '這一步不能倒'));
     render(<LobbyPuzzle />);
     fireEvent.click(await screen.findByTestId('lobby-tube-0'));
-    fireEvent.click(screen.getByTestId('lobby-tube-1'));
+    fireEvent.click(screen.getByTestId('lobby-tube-2'));
     expect(await screen.findByTestId('lobby-error')).toHaveTextContent('這一步不能倒');
-    expect(screen.getByTestId('lobby-moves')).toHaveTextContent('步數 0');
+    expect(screen.getByTestId('lobby-moves')).toHaveTextContent('0');
+  });
+
+  test('本機就能判斷的非法倒法不送伺服器，改顯示原因', async () => {
+    client.lobbySession.mockResolvedValue({ id: 'user-a' });
+    client.fetchMe.mockResolvedValue(view(puzzle()));
+    render(<LobbyPuzzle />);
+    fireEvent.click(await screen.findByTestId('lobby-tube-0'));
+    fireEvent.click(screen.getByTestId('lobby-tube-1'));
+    expect(screen.getByRole('status')).toHaveTextContent(/滿了|顏色不同|不能/);
+    expect(client.sendMove).not.toHaveBeenCalled();
+  });
+
+  test('提示會標出一步並在狀態列說明', async () => {
+    client.lobbySession.mockResolvedValue({ id: 'user-a' });
+    client.fetchMe.mockResolvedValue(view(puzzle()));
+    render(<LobbyPuzzle />);
+    fireEvent.click(await screen.findByTestId('lobby-hint'));
+    expect(screen.getByRole('status').textContent).not.toBe('');
+    expect(document.querySelectorAll('.tube.hinted').length).toBe(2);
+  });
+
+  test('倒完最後一步跳出結算框，可用同一題 seed 重玩', async () => {
+    client.lobbySession.mockResolvedValue({ id: 'user-a' });
+    const almost = puzzle({ seed: 7, par: 1, tubes: [[R], [R, R, R], [B, B, B, B], []], moveCount: 4, canUndo: true });
+    client.fetchMe.mockResolvedValue(view(almost));
+    client.sendMove.mockResolvedValue(view(puzzle({ seed: 7, par: 1, tubes: [[], [R, R, R, R], [B, B, B, B], []], moveCount: 5, status: 'solved', result: { moves: 5, seconds: 30 } })));
+    client.startPuzzle.mockResolvedValue(view(almost));
+    render(<LobbyPuzzle />);
+    fireEvent.click(await screen.findByTestId('lobby-tube-0'));
+    fireEvent.click(screen.getByTestId('lobby-tube-1'));
+    expect(await screen.findByTestId('result-dialog')).toBeInTheDocument();
+    expect(screen.getByTestId('result-moves')).toHaveTextContent('5');
+    fireEvent.click(screen.getByTestId('result-replay'));
+    await waitFor(() => expect(client.startPuzzle).toHaveBeenCalledWith('EASY', 7));
   });
 
   test('連不到大廳時可重新連線', async () => {

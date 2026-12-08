@@ -155,7 +155,9 @@ const isValidGameState = (state) =>
   typeof state.difficulty === 'string' &&
   (state.moves === undefined ||
     (Array.isArray(state.moves) && state.moves.every((move) => isValidMove(move, state.tubes.length)))) &&
-  (state.gameTime === undefined || isNonNegativeInteger(state.gameTime));
+  (state.gameTime === undefined || isNonNegativeInteger(state.gameTime)) &&
+  (state.seed === undefined || Number.isInteger(state.seed)) &&
+  (state.par === undefined || state.par === null || isNonNegativeInteger(state.par));
 
 const readJson = (key) => {
   try {

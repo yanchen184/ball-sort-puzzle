@@ -1,72 +1,93 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import './BallSortGame.css';
 import Tube from './Tube';
+import Dialog from './Dialog';
+import ResultDialog from './ResultDialog';
 import {
-  generatePuzzle,
   isSolved,
   canMove,
-  getHint,
   saveGame,
   loadGame,
   clearSavedGame,
   loadHighScores,
   saveHighScores,
 } from '../utils/gameUtils';
+import { pickPuzzle, parOf } from '../utils/puzzles';
+import { getHint, isDeadEnd } from '../utils/solver';
+import { describeHint, rejectReason } from '../utils/feedback';
 import { splitIntoRows } from '../utils/tubeLayout';
 import useTubesPerRow from '../hooks/useTubesPerRow';
 import {
-  BALLS_PER_TUBE,
   DEFAULT_DIFFICULTY,
   DIFFICULTY_LEVELS,
   DIFFICULTY_NAMES,
   formatTime,
 } from '../utils/difficulty';
 
-// 遊戲版本
-const GAME_VERSION = 'v1.11.0';
+const GAME_VERSION = 'v2.0.0';
+
+const pour = (tubes, from, to) =>
+  tubes.map((tube, index) => {
+    if (index === from) return tube.slice(1);
+    if (index === to) return [tubes[from][0], ...tube];
+    return tube;
+  });
+
+/** 依撤銷紀錄由後往前倒回，得到開局盤面。 */
+const unwind = (tubes, moves) =>
+  moves.reduceRight((board, move) => pour(board, move.to, move.from), tubes);
+
+const NO_MESSAGE = { text: '', tone: 'info' };
 
 const BallSortGame = () => {
-  // 遊戲狀態
   const [tubes, setTubes] = useState([]);
   const [selectedTubeIndex, setSelectedTubeIndex] = useState(null);
   const [moveCount, setMoveCount] = useState(0);
   const [gameWon, setGameWon] = useState(false);
   const [difficulty, setDifficulty] = useState(DEFAULT_DIFFICULTY);
-  const [moves, setMoves] = useState([]); // 用於撤銷
-  const [showHint, setShowHint] = useState(false);
-  const [hint, setHint] = useState(null);
+  const [seed, setSeed] = useState(undefined);
+  const [par, setPar] = useState(null);
+  const [moves, setMoves] = useState([]);
+  const [hintMove, setHintMove] = useState(null);
+  const [message, setMessage] = useState(NO_MESSAGE);
+  const [shakeIndex, setShakeIndex] = useState(null);
+  const [landed, setLanded] = useState(null);
   const [gameTime, setGameTime] = useState(0);
   const [isGameActive, setIsGameActive] = useState(false);
-  const [theme, setTheme] = useState(() => localStorage.getItem('ballSortTheme') || 'light');
-  const [highScores, setHighScores] = useState({}); // 儲存各難度的最佳成績
+  const [highScores, setHighScores] = useState({});
   const [isNewRecord, setIsNewRecord] = useState(false);
+  const [resumeOffer, setResumeOffer] = useState(false);
+  const [pendingDifficulty, setPendingDifficulty] = useState(null);
   const frameRef = useRef(null);
   const maxTubesPerRow = useTubesPerRow(frameRef, tubes.length);
-  
-  // 開始新遊戲
-  const startNewGame = useCallback((level) => {
-    const config = DIFFICULTY_LEVELS[level];
-    const newTubes = generatePuzzle(
-      config.tubes,
-      config.colors,
-      config.emptyTubes,
-      BALLS_PER_TUBE
-    );
 
-    setDifficulty(level);
-    setTubes(newTubes);
+  const resetRound = () => {
     setSelectedTubeIndex(null);
     setMoveCount(0);
     setGameWon(false);
     setIsNewRecord(false);
     setMoves([]);
-    setShowHint(false);
-    setHint(null);
+    setHintMove(null);
+    setMessage(NO_MESSAGE);
+    setLanded(null);
     setGameTime(0);
     setIsGameActive(true);
+  };
+
+  const startNewGame = useCallback((level) => {
+    const puzzle = pickPuzzle(level);
+    setDifficulty(level);
+    setTubes(puzzle.tubes);
+    setSeed(puzzle.seed);
+    setPar(puzzle.par);
+    resetRound();
   }, []);
 
-  // 初始化遊戲
+  const replayPuzzle = () => {
+    setTubes(unwind(tubes, moves));
+    resetRound();
+  };
+
   useEffect(() => {
     setHighScores(loadHighScores());
 
@@ -75,59 +96,35 @@ const BallSortGame = () => {
       DIFFICULTY_LEVELS[savedGame.difficulty] &&
       !isSolved(savedGame.tubes);
 
-    if (savedGame && !resumable) {
-      clearSavedGame();
-    }
+    if (savedGame && !resumable) clearSavedGame();
 
-    if (resumable && window.confirm('發現保存的遊戲進度，是否繼續？')) {
+    if (resumable) {
       setTubes(savedGame.tubes);
       setMoveCount(savedGame.moveCount);
       setDifficulty(savedGame.difficulty);
       setMoves(savedGame.moves || []);
       setGameTime(savedGame.gameTime || 0);
-      setIsGameActive(true);
+      setSeed(savedGame.seed);
+      setPar(savedGame.par ?? (savedGame.seed === undefined ? null : parOf(savedGame.difficulty, savedGame.seed)));
+      setResumeOffer(true);
       return;
     }
 
     startNewGame(DEFAULT_DIFFICULTY);
   }, [startNewGame]);
 
-  // 主題變更時應用到 body
   useEffect(() => {
-    document.body.className = theme;
-    localStorage.setItem('ballSortTheme', theme);
-  }, [theme]);
-
-  // 遊戲計時器
-  useEffect(() => {
-    let timer = null;
-
-    if (isGameActive && !gameWon) {
-      timer = setInterval(() => {
-        setGameTime(prevTime => prevTime + 1);
-      }, 1000);
-    }
-
-    return () => {
-      if (timer) clearInterval(timer);
-    };
+    if (!isGameActive || gameWon) return undefined;
+    const timer = setInterval(() => setGameTime((t) => t + 1), 1000);
+    return () => clearInterval(timer);
   }, [isGameActive, gameWon]);
 
-  // 保存遊戲狀態
   useEffect(() => {
     if (tubes.length > 0 && isGameActive) {
-      const gameState = {
-        tubes,
-        moveCount,
-        difficulty,
-        moves,
-        gameTime,
-      };
-      saveGame(gameState);
+      saveGame({ tubes, moveCount, difficulty, moves, gameTime, seed, par });
     }
-  }, [tubes, moveCount, difficulty, moves, gameTime, isGameActive]);
+  }, [tubes, moveCount, difficulty, moves, gameTime, seed, par, isGameActive]);
 
-  // 完成遊戲：停止計時、清除進度、更新最佳成績
   const finishGame = (finalMoveCount) => {
     setGameWon(true);
     setIsGameActive(false);
@@ -145,141 +142,94 @@ const BallSortGame = () => {
     }
   };
 
-  // 選擇試管
+  const reject = (index, text) => {
+    setShakeIndex(index);
+    setMessage({ text, tone: 'warn' });
+  };
+
   const handleTubeClick = (index) => {
-    // 如果已經獲勝，則不處理點擊
-    if (gameWon) return;
-    
-    // 隱藏提示
-    if (showHint) {
-      setShowHint(false);
-    }
+    if (gameWon || !isGameActive) return;
+    setHintMove(null);
 
-    // 如果沒有選中的試管，選擇當前點擊的試管
     if (selectedTubeIndex === null) {
-      // 只有非空的試管才能被選中
-      if (tubes[index].length > 0) {
-        setSelectedTubeIndex(index);
-      }
-    } else {
-      // 如果已經有選中的試管，嘗試移動球
-      if (selectedTubeIndex !== index) {
-        const sourceIndex = selectedTubeIndex;
-        const targetIndex = index;
-        
-        // 檢查是否可以移動
-        if (canMove(tubes, sourceIndex, targetIndex)) {
-          // 創建新的試管狀態
-          const newTubes = JSON.parse(JSON.stringify(tubes)); // 深拷貝
-          
-          // 從源試管頂部取出一個球（第一個元素，對應視覺上最上面的球）
-          const ball = newTubes[sourceIndex].shift();
-          
-          // 放入目標試管頂部（添加到數組開頭）
-          newTubes[targetIndex].unshift(ball);
-          
-          // 保存移動歷史
-          setMoves([...moves, { from: sourceIndex, to: targetIndex, ball }]);
-          
-          // 更新狀態
-          setTubes(newTubes);
-          setMoveCount(moveCount + 1);
-
-          if (isSolved(newTubes)) {
-            finishGame(moveCount + 1);
-          }
-        }
-        
-        // 無論移動是否成功，都清除選中狀態
-        setSelectedTubeIndex(null);
-      } else {
-        // 如果點擊的是已選中的試管，取消選中
-        setSelectedTubeIndex(null);
-      }
-    }
-  };
-
-  // 撤銷上一步移動
-  const undoMove = () => {
-    if (moves.length > 0) {
-      const lastMove = moves[moves.length - 1];
-      const newTubes = JSON.parse(JSON.stringify(tubes)); // 深拷貝
-      
-      // 從目標試管頂部取出球（現在是第一個元素）
-      const ball = newTubes[lastMove.to].shift();
-      
-      // 放回源試管頂部（添加到數組開頭）
-      newTubes[lastMove.from].unshift(ball);
-      
-      // 更新狀態
-      setTubes(newTubes);
-      setMoves(moves.slice(0, -1));
-      setMoveCount(moveCount - 1);
-      setSelectedTubeIndex(null);
-      setShowHint(false);
-      setHint(null);
-      setGameWon(false);
-      setIsGameActive(true);
-    }
-  };
-
-  // 改變難度
-  const changeDifficulty = (newDifficulty) => {
-    if (moveCount > 0) {
-      if (!window.confirm('更改難度將開始新遊戲，您確定要繼續嗎？')) {
+      if (tubes[index].length === 0) {
+        reject(index, '空管沒有球可以拿，先點有球的管');
         return;
       }
+      setSelectedTubeIndex(index);
+      setMessage(NO_MESSAGE);
+      return;
+    }
+
+    if (selectedTubeIndex === index) {
+      setSelectedTubeIndex(null);
+      return;
+    }
+
+    const from = selectedTubeIndex;
+    setSelectedTubeIndex(null);
+    if (!canMove(tubes, from, index)) {
+      reject(index, rejectReason(tubes, index));
+      return;
+    }
+
+    const newTubes = pour(tubes, from, index);
+    const nextCount = moveCount + 1;
+    setMoves([...moves, { from, to: index, ball: tubes[from][0] }]);
+    setTubes(newTubes);
+    setMoveCount(nextCount);
+    setLanded({ index, key: nextCount });
+    setMessage(NO_MESSAGE);
+    if (isSolved(newTubes)) finishGame(nextCount);
+  };
+
+  const undoMove = () => {
+    if (moves.length === 0) return;
+    const lastMove = moves[moves.length - 1];
+    setTubes(pour(tubes, lastMove.to, lastMove.from));
+    setMoves(moves.slice(0, -1));
+    setMoveCount(moveCount - 1);
+    setSelectedTubeIndex(null);
+    setHintMove(null);
+    setLanded(null);
+    setMessage(NO_MESSAGE);
+    setGameWon(false);
+    setIsGameActive(true);
+  };
+
+  const changeDifficulty = (newDifficulty) => {
+    if (moveCount > 0 && !gameWon) {
+      setPendingDifficulty(newDifficulty);
+      return;
     }
     startNewGame(newDifficulty);
   };
-  
-  // 切換主題
-  const toggleTheme = () => {
-    setTheme(prevTheme => prevTheme === 'light' ? 'dark' : 'light');
-  };
-  
-  // 顯示提示
+
   const showGameHint = () => {
-    const newHint = getHint(tubes);
-    setHint(newHint);
-    setShowHint(true);
-    
-    // 如果沒有找到提示，提示用戶
-    if (!newHint) {
-      alert('沒有可用的提示，可能遊戲已經陷入死局。嘗試撤銷一些步驟或重新開始。');
-    }
-  };
-  
-  const getDifficultyName = (diff) => DIFFICULTY_NAMES[diff] || diff;
-
-  // 取得當前難度的最佳成績
-  const getCurrentHighScore = () => {
-    if (highScores[difficulty]) {
-      return {
-        moves: highScores[difficulty].moves,
-        time: formatTime(highScores[difficulty].time)
-      };
-    }
-    return null;
+    const result = describeHint(getHint(tubes));
+    setSelectedTubeIndex(null);
+    setHintMove(result.move);
+    setMessage({ text: result.text, tone: result.tone });
   };
 
-  const highScore = getCurrentHighScore();
-
-  // 關閉獲勝訊息
-  const closeWinMessage = () => {
-    startNewGame(difficulty);
-  };
+  const highScore = highScores[difficulty];
+  const deadEnd = isGameActive && !gameWon && tubes.length > 0 && isDeadEnd(tubes);
 
   const renderTubes = () => splitIntoRows(tubes.length, maxTubesPerRow).map((row) => (
     <div className="tubes-row" key={row[0]}>
       {row.map((index) => (
         <Tube
           key={index}
+          index={index}
           balls={tubes[index]}
           isSelected={index === selectedTubeIndex}
-          isHinted={showHint && hint && (index === hint.fromIndex || index === hint.toIndex)}
-          isSource={showHint && hint && index === hint.fromIndex}
+          isHinted={hintMove !== null && (index === hintMove.from || index === hintMove.to)}
+          isSource={hintMove !== null && index === hintMove.from}
+          isShaking={index === shakeIndex}
+          landKey={landed && landed.index === index ? landed.key : null}
+          onShakeEnd={() => setShakeIndex(null)}
           onClick={() => handleTubeClick(index)}
+          testId={`tube-${index}`}
         />
       ))}
     </div>
@@ -287,76 +237,84 @@ const BallSortGame = () => {
 
   return (
     <div className="ball-sort-frame" ref={frameRef}>
-      <div className={`ball-sort-game ${theme}`}>
-        <div className="game-header">
-          <div className="game-title">Bob的試管倒球遊戲</div>
-          <div className="game-version">{GAME_VERSION}</div>
-          <button 
-            className="theme-toggle" 
-            onClick={toggleTheme}
-            aria-label={theme === 'light' ? '切換到深色模式' : '切換到淺色模式'}
-          >
-            {theme === 'light' ? '🌙' : '☀️'}
-          </button>
-        </div>
-      
+      <div className="ball-sort-game">
         <div className="game-info">
-          <div className="game-stats">
-            <div className="move-counter">步數: {moveCount}</div>
-            <div className="timer">時間: {formatTime(gameTime)}</div>
-            <div className="difficulty-display">難度: {getDifficultyName(difficulty)}</div>
-          </div>
-        
-          <div className="difficulty-selector">
-            <select 
-              value={difficulty} 
+          <dl className="game-stats">
+            <div className="stat"><dt>步數</dt><dd data-testid="stat-moves">{moveCount}</dd></div>
+            <div className="stat"><dt>參考</dt><dd data-testid="stat-par">{par ?? '—'}</dd></div>
+            <div className="stat"><dt>時間</dt><dd data-testid="stat-time">{formatTime(gameTime)}</dd></div>
+            <div className="stat" title={highScore ? `${highScore.moves} 步・${formatTime(highScore.time)}` : undefined}>
+              <dt>最佳</dt><dd data-testid="high-score">{highScore ? highScore.moves : '—'}</dd>
+            </div>
+          </dl>
+          <label className="difficulty-selector">
+            <span className="sr-only">難度</span>
+            <select
+              value={difficulty}
               onChange={(e) => changeDifficulty(e.target.value)}
               aria-label="選擇難度"
+              data-testid="difficulty"
             >
-              <option value="BEGINNER">入門</option>
-              <option value="EASY">簡單</option>
-              <option value="MEDIUM">中等</option>
-              <option value="HARD">困難</option>
-              <option value="EXPERT">專家</option>
-              <option value="MASTER">大師</option>
-              <option value="INSANE">瘋狂</option>
-              <option value="NIGHTMARE">噩夢</option>
+              {Object.keys(DIFFICULTY_LEVELS).map((level) => (
+                <option key={level} value={level}>{DIFFICULTY_NAMES[level]}</option>
+              ))}
             </select>
-          </div>
-        
-          {highScore && (
-            <div className="high-score">
-              <div>最佳: {highScore.moves}步 {highScore.time}</div>
-            </div>
-          )}
+          </label>
         </div>
-      
+
         <div className="tubes-container">
           {renderTubes()}
         </div>
-      
-        <div className="game-controls">
-          <button onClick={() => startNewGame(difficulty)}>重新開始</button>
-          <button onClick={undoMove} disabled={moves.length === 0}>
-            撤銷
-          </button>
-          <button onClick={showGameHint} disabled={gameWon}>
-            提示
-          </button>
+
+        <div className="status-bar" role="status" aria-live="polite" data-tone={deadEnd ? 'warn' : message.tone}>
+          {deadEnd ? '沒有能走的步了：復原一步，或重玩本題' : message.text}
         </div>
-      
-        {gameWon && (
-          <div className="win-overlay">
-            <div className="win-message">
-              🎉 恭喜！你完成了遊戲！
-              <div>難度: {getDifficultyName(difficulty)}</div>
-              <div>移動次數: {moveCount} 步</div>
-              <div>用時: {formatTime(gameTime)}</div>
-              {isNewRecord && <div className="new-record">🏆 新記錄！</div>}
-              <button className="close-win-btn" onClick={closeWinMessage}>繼續遊戲</button>
-            </div>
-          </div>
-        )}
+
+        <div className="game-controls">
+          <button type="button" className="btn" onClick={undoMove} disabled={moves.length === 0}>復原一步</button>
+          <button type="button" className="btn" onClick={showGameHint} disabled={gameWon || !isGameActive}>提示</button>
+          <button type="button" className="btn" onClick={replayPuzzle} disabled={moves.length === 0}>重玩本題</button>
+          <button type="button" className="btn btn-primary" onClick={() => startNewGame(difficulty)}>新題目</button>
+        </div>
+        <p className="game-version">{GAME_VERSION}</p>
+
+        <Dialog
+          open={resumeOffer}
+          title="接續上次的進度？"
+          testId="resume-dialog"
+          actions={[
+            { label: '繼續', primary: true, testId: 'resume-yes', onClick: () => { setResumeOffer(false); setIsGameActive(true); } },
+            { label: '開新局', testId: 'resume-no', onClick: () => { setResumeOffer(false); clearSavedGame(); startNewGame(DEFAULT_DIFFICULTY); } },
+          ]}
+        >
+          <p>{DIFFICULTY_NAMES[difficulty]}・已走 {moveCount} 步・{formatTime(gameTime)}</p>
+        </Dialog>
+
+        <Dialog
+          open={pendingDifficulty !== null}
+          title={`換成「${DIFFICULTY_NAMES[pendingDifficulty] || ''}」？`}
+          testId="difficulty-dialog"
+          onCancel={() => setPendingDifficulty(null)}
+          actions={[
+            { label: '取消', testId: 'difficulty-cancel', onClick: () => setPendingDifficulty(null) },
+            { label: '放棄這局並換難度', primary: true, testId: 'difficulty-confirm', onClick: () => { const level = pendingDifficulty; setPendingDifficulty(null); startNewGame(level); } },
+          ]}
+        >
+          <p>目前這局已走 {moveCount} 步，換難度會開新題目。</p>
+        </Dialog>
+
+        <ResultDialog
+          open={gameWon}
+          difficultyName={DIFFICULTY_NAMES[difficulty]}
+          moves={moveCount}
+          par={par}
+          seconds={gameTime}
+          isNewRecord={isNewRecord}
+          actions={[
+            { label: '新題目', primary: true, testId: 'result-next', onClick: () => startNewGame(difficulty) },
+            { label: '重玩本題', testId: 'result-replay', onClick: replayPuzzle },
+          ]}
+        />
       </div>
     </div>
   );

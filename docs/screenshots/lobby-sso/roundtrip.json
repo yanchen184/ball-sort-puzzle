@@ -1,5 +1,5 @@
 {
-  "run": "mxdg450h",
+  "run": "mxeetcn1",
   "lobby": "http://localhost:8849",
   "api": "http://localhost:8843",
   "checks": {
@@ -8,7 +8,7 @@
       "playerName": "阿明"
     },
     "reloadKeepsPuzzle": {
-      "puzzleId": "ddd92156-6ffa-400d-8312-546e9b4c8463",
+      "puzzleId": "69246e27-6e31-4621-9384-6709a521e3ed",
       "moveCount": 1,
       "same": true
     },
@@ -26,7 +26,7 @@
         }
       },
       "nameFromRequestIgnored": {
-        "id": "74bf202a-0f35-457f-9f9b-6e75d6a68ecf",
+        "id": "141ec009-16a8-4d6d-8f0f-891171ffaac5",
         "name": "小美"
       },
       "ownerPuzzleUnchanged": true
@@ -35,19 +35,28 @@
       "moveCount": 0,
       "backToOpening": true
     },
+    "desktop": {
+      "viewport": "1440x900",
+      "boardClearOfControls": {
+        "lowestTubeBottom": 786,
+        "statusBottom": 820,
+        "controlsTop": 836,
+        "viewportHeight": 900
+      }
+    },
     "fullGame": {
-      "clickedMoves": 11,
+      "clickedMoves": 9,
       "result": {
-        "moves": 11,
-        "seconds": 7
+        "moves": 9,
+        "seconds": 4
       },
       "stats": {
         "played": 1,
         "solved": 1,
         "best": {
           "BEGINNER": {
-            "moves": 11,
-            "time": 7
+            "moves": 9,
+            "time": 4
           }
         }
       },
@@ -64,12 +73,12 @@
         "solved": 1,
         "best": {
           "BEGINNER": {
-            "moves": 11,
-            "time": 7
+            "moves": 9,
+            "time": 4
           }
         }
       },
-      "newPuzzleId": "a58bfb36-beac-4da0-a180-c1661330959e"
+      "newPuzzleId": "21532513-bde9-4ee2-878f-a82e7917e6a6"
     },
     "badTickets": {
       "missing": {
@@ -142,13 +151,21 @@
       }
     },
     "relogin": {
-      "stats": "戰績：2 局 完成 1 局｜入門最佳：11 步／0:07",
-      "puzzleId": "a58bfb36-beac-4da0-a180-c1661330959e"
+      "stats": "戰績：2 局 完成 1 局｜入門最佳：9 步／0:04",
+      "puzzleId": "21532513-bde9-4ee2-878f-a82e7917e6a6"
     },
     "mobile": {
       "viewport": "390x844",
       "signedOutNoHorizontalScroll": true,
-      "boardNoHorizontalScroll": true
+      "boardNoHorizontalScroll": true,
+      "boardClearOfControls": {
+        "lowestTubeBottom": 750,
+        "statusBottom": 783,
+        "controlsTop": 784,
+        "viewportHeight": 844
+      },
+      "replaySameOpening": true,
+      "backToLobby": "http://localhost:8849/"
     }
   }
 }
