@@ -3,9 +3,10 @@
  * 用法：node tests/prod/acceptance.mjs <截圖目錄>
  *   ENTRY=card   從大廳卡片「開始遊戲」進入（卡片須為可遊玩）
  *   ENTRY=direct 直接開 https://ballsort.yanchen.app/（預設）
- *   PROD_EMAIL / PROD_NAME 指定既有大廳帳號（密碼同 PASSWORD）；沒指定就註冊一個新帳號。
+ *   PROD_EMAIL / PROD_NAME / PROD_PASSWORD 指定既有大廳帳號；沒指定就註冊一個新帳號。
  * 兩個寬度（1440、390）共用同一個帳號；帳號 email 與結果寫到 <截圖目錄>/acceptance.json。
  */
+import { randomUUID } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { chromium, expect } from '@playwright/test';
 import { solve } from '../lobby/solver.mjs';
@@ -14,7 +15,8 @@ const LOBBY = 'https://game.yanchen.app';
 const GAME = 'https://ballsort.yanchen.app/';
 const ENTRY = process.env.ENTRY ?? 'direct';
 const OUT = process.argv[2];
-const PASSWORD = 'ball-sort-lobby-2026';
+const PASSWORD = process.env.PROD_PASSWORD ?? `Test-${randomUUID()}`;
+if (process.env.PROD_EMAIL && !process.env.PROD_PASSWORD) throw new Error('指定 PROD_EMAIL 時必須一併設定 PROD_PASSWORD');
 const RUN = Date.now().toString(36);
 const VIEWPORTS = [
   { label: 'desktop-1440', viewport: { width: 1440, height: 900 } },

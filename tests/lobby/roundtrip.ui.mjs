@@ -2,13 +2,14 @@
  * 大廳帳號端對端實測：測試大廳（fakeLobby.mjs）＋本機服務端（localServer.mjs）＋真實畫面。
  * 截圖與 roundtrip.json 寫到 SCREENSHOT_DIR。
  */
+import { randomUUID } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { API_ORIGIN, GAME_BASE, LOBBY_ORIGIN, SCREENSHOT_DIR } from './lobbyTarget.mjs';
 import { solve } from './solver.mjs';
 
 const RUN = Date.now().toString(36);
-const PASSWORD = 'ball-sort-lobby-2026';
+const PASSWORD = process.env.LOBBY_TEST_PASSWORD ?? `Test-${randomUUID()}`;
 const AUD = 'ball-sort';
 const MOVES_PATH = '/api/puzzles/current/moves';
 const evidence = { run: RUN, lobby: LOBBY_ORIGIN, api: API_ORIGIN, checks: {} };
