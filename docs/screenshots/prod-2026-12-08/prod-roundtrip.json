@@ -1,0 +1,48 @@
+{
+  "at": "2026-12-08T08:13:07.623Z",
+  "entry": "lobby card",
+  "results": [
+    {
+      "label": "desktop-1440",
+      "steps": {
+        "login": 200,
+        "identity": "player name matches lobby name",
+        "version": "b654056565b7a71cb20bfa9defa02804df76c373",
+        "round": {
+          "difficulty": "BEGINNER",
+          "par": 11,
+          "moves": 11,
+          "solvedBefore": 0,
+          "solvedAfter": 1,
+          "result": "完成！11 步、0:05",
+          "noHorizontalScroll": true
+        },
+        "next": "new puzzle started, moves 0",
+        "persisted": {
+          "solvedAfterReload": 1
+        }
+      }
+    },
+    {
+      "label": "mobile-390",
+      "steps": {
+        "login": 200,
+        "identity": "player name matches lobby name",
+        "version": "b654056565b7a71cb20bfa9defa02804df76c373",
+        "round": {
+          "difficulty": "BEGINNER",
+          "par": 11,
+          "moves": 11,
+          "solvedBefore": 1,
+          "solvedAfter": 2,
+          "result": "完成！11 步、0:05",
+          "noHorizontalScroll": true
+        },
+        "next": "new puzzle started, moves 0",
+        "persisted": {
+          "solvedAfterReload": 2
+        }
+      }
+    }
+  ]
+}
