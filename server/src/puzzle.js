@@ -1,9 +1,10 @@
 /**
- * 大廳帳號模式的盤面規則：開局、倒球、復原與戰績。盤面產生與合法性沿用本機遊戲的 gameUtils。
+ * 大廳帳號模式的盤面規則：開局、倒球、復原與戰績。出題用本機遊戲同一份題庫（puzzles.js），合法性沿用 gameUtils。
  * 每個函式都回傳新物件，不改動傳入的盤面。
  */
-import { canMove, generatePuzzle, isSolved } from '../../src/utils/gameUtils.js';
-import { BALLS_PER_TUBE, DIFFICULTY_LEVELS } from '../../src/utils/difficulty.js';
+import { canMove, isSolved } from '../../src/utils/gameUtils.js';
+import { DIFFICULTY_LEVELS } from '../../src/utils/difficulty.js';
+import { parOf, pickPuzzle, puzzleFromSeed } from '../../src/utils/puzzles.js';
 
 export class PuzzleError extends Error {
   constructor(status, message) {
@@ -17,13 +18,24 @@ export const EMPTY_STATS = Object.freeze({ played: 0, solved: 0, best: {} });
 
 const cloneTubes = (tubes) => tubes.map((tube) => [...tube]);
 
-export function newPuzzle({ id, difficulty, now, generate = generatePuzzle }) {
+/** 從題庫抽一題；帶 seed 時重玩題庫裡的那一題。 */
+const fromBank = (difficulty, seed) => {
+  if (seed === undefined) return pickPuzzle(difficulty);
+  const par = Number.isInteger(seed) ? parOf(difficulty, seed) : null;
+  if (par === null) throw new PuzzleError(400, '題庫沒有這一題');
+  return { seed, par, tubes: puzzleFromSeed(difficulty, seed) };
+};
+
+export function newPuzzle({ id, difficulty, now, seed, pick = fromBank }) {
   const level = typeof difficulty === 'string' && Object.hasOwn(DIFFICULTY_LEVELS, difficulty) ? DIFFICULTY_LEVELS[difficulty] : null;
   if (!level) throw new PuzzleError(400, '沒有這個難度');
+  const chosen = pick(difficulty, seed);
   return {
     id,
     difficulty,
-    tubes: generate(level.tubes, level.colors, level.emptyTubes, BALLS_PER_TUBE),
+    seed: chosen.seed,
+    par: chosen.par,
+    tubes: chosen.tubes,
     moves: [],
     moveCount: 0,
     status: 'playing',

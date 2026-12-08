@@ -36,6 +36,8 @@ function view(record) {
     puzzle: puzzle && {
       id: puzzle.id,
       difficulty: puzzle.difficulty,
+      seed: puzzle.seed ?? null,
+      par: puzzle.par ?? null,
       tubes: puzzle.tubes,
       moveCount: puzzle.moveCount,
       canUndo: puzzle.status === 'playing' && puzzle.moves.length > 0,
@@ -81,8 +83,8 @@ export async function handleAccountRequest(account, request, storage, { now = ()
     if (route === 'GET /api/me') {
       // 只讀
     } else if (route === 'POST /api/puzzles') {
-      const { difficulty } = await readBody(request);
-      const puzzle = newPuzzle({ id: newId(), difficulty, now: now() });
+      const { difficulty, seed } = await readBody(request);
+      const puzzle = newPuzzle({ id: newId(), difficulty, seed, now: now() });
       const stats = record.puzzle?.status === 'playing' ? recordAbandon(record.stats) : record.stats;
       next = { ...record, stats, puzzle };
     } else if (route === 'POST /api/puzzles/current/moves') {

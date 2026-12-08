@@ -53,7 +53,7 @@ async function call(path, { method = 'GET', body } = {}) {
 }
 
 export const fetchMe = () => call('/api/me');
-export const startPuzzle = (difficulty) => call('/api/puzzles', { method: 'POST', body: { difficulty } });
+export const startPuzzle = (difficulty, seed) => call('/api/puzzles', { method: 'POST', body: seed === undefined ? { difficulty } : { difficulty, seed } });
 export const sendMove = (puzzleId, from, to) => call('/api/puzzles/current/moves', { method: 'POST', body: { puzzleId, from, to } });
 export const undoMove = (puzzleId) => call('/api/puzzles/current/undo', { method: 'POST', body: { puzzleId } });
 
