@@ -1,0 +1,137 @@
+{
+  "config": {
+    "maxMoves": 1000,
+    "runsPerPuzzle": 3,
+    "withinBudget": "3 × par"
+  },
+  "levels": {
+    "BEGINNER": {
+      "puzzles": 120,
+      "solvableRate": 100,
+      "parMedian": 10,
+      "randomSolvedRate": 80.8,
+      "randomDeadEndRate": 0,
+      "greedySolvedRate": 100,
+      "randomSolvedWithinBudgetRate": 0.6,
+      "greedySolvedWithinBudgetRate": 100
+    },
+    "EASY": {
+      "puzzles": 120,
+      "solvableRate": 100,
+      "parMedian": 14,
+      "randomSolvedRate": 18.6,
+      "randomDeadEndRate": 0,
+      "greedySolvedRate": 100,
+      "randomSolvedWithinBudgetRate": 0,
+      "greedySolvedWithinBudgetRate": 100
+    },
+    "MEDIUM": {
+      "puzzles": 120,
+      "solvableRate": 100,
+      "parMedian": 21,
+      "randomSolvedRate": 88.3,
+      "randomDeadEndRate": 0,
+      "greedySolvedRate": 100,
+      "randomSolvedWithinBudgetRate": 1.1,
+      "greedySolvedWithinBudgetRate": 100
+    },
+    "HARD": {
+      "puzzles": 120,
+      "solvableRate": 100,
+      "parMedian": 28,
+      "randomSolvedRate": 71.9,
+      "randomDeadEndRate": 0.6,
+      "greedySolvedRate": 98.6,
+      "randomSolvedWithinBudgetRate": 0,
+      "greedySolvedWithinBudgetRate": 98.6
+    },
+    "EXPERT": {
+      "puzzles": 120,
+      "solvableRate": 100,
+      "parMedian": 36,
+      "randomSolvedRate": 40,
+      "randomDeadEndRate": 2.2,
+      "greedySolvedRate": 92.8,
+      "randomSolvedWithinBudgetRate": 0.3,
+      "greedySolvedWithinBudgetRate": 92.8
+    },
+    "MASTER": {
+      "puzzles": 120,
+      "solvableRate": 100,
+      "parMedian": 44,
+      "randomSolvedRate": 18.9,
+      "randomDeadEndRate": 8.9,
+      "greedySolvedRate": 73.1,
+      "randomSolvedWithinBudgetRate": 0,
+      "greedySolvedWithinBudgetRate": 73.1
+    },
+    "INSANE": {
+      "puzzles": 120,
+      "solvableRate": 100,
+      "parMedian": 60,
+      "randomSolvedRate": 0.3,
+      "randomDeadEndRate": 48.3,
+      "greedySolvedRate": 1.4,
+      "randomSolvedWithinBudgetRate": 0,
+      "greedySolvedWithinBudgetRate": 1.4
+    },
+    "NIGHTMARE": {
+      "puzzles": 120,
+      "solvableRate": 100,
+      "parMedian": 71,
+      "randomSolvedRate": 0,
+      "randomDeadEndRate": 57.5,
+      "greedySolvedRate": 0,
+      "randomSolvedWithinBudgetRate": 0,
+      "greedySolvedWithinBudgetRate": 0
+    }
+  },
+  "checks": {
+    "PLAY-M1": {
+      "rule": "題庫可解率 = 100%",
+      "pass": true
+    },
+    "PLAY-M2": {
+      "rule": "參考步數中位數隨難度嚴格遞增",
+      "value": [
+        10,
+        14,
+        21,
+        28,
+        36,
+        44,
+        60,
+        71
+      ],
+      "pass": true
+    },
+    "PLAY-M3": {
+      "rule": "隨機 bot 解完率：入門 ≥ 50%，噩夢 ≤ 5%",
+      "value": {
+        "BEGINNER": 80.8,
+        "NIGHTMARE": 0
+      },
+      "pass": true
+    },
+    "PLAY-M4": {
+      "rule": "中等以上每個難度：貪婪 − 隨機解完率 ≥ 30 個百分點",
+      "value": {
+        "MEDIUM": 11.7,
+        "HARD": 26.7,
+        "EXPERT": 52.8,
+        "MASTER": 54.2,
+        "INSANE": 1.1,
+        "NIGHTMARE": 0
+      },
+      "pass": false
+    },
+    "PLAY-M5": {
+      "rule": "隨機 bot 死局率：噩夢 > 入門",
+      "value": {
+        "BEGINNER": 0,
+        "NIGHTMARE": 57.5
+      },
+      "pass": true
+    }
+  }
+}

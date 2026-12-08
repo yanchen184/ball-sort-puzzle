@@ -1,0 +1,130 @@
+.dialog-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.36);
+  animation: dialog-fade 200ms ease-out;
+}
+
+.dialog-panel {
+  width: min(400px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  padding: 24px;
+  border-radius: 20px;
+  background: var(--surface, #fff);
+  color: var(--text, #1d1d1f);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.24);
+  text-align: center;
+  animation: dialog-rise 320ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.dialog-title {
+  margin: 0 0 12px;
+  font-size: 1.375rem;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.dialog-body {
+  color: var(--text-secondary, #6e6e73);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.dialog-body p {
+  margin: 0 0 8px;
+}
+
+.dialog-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.dialog-actions .btn {
+  width: 100%;
+}
+
+.result-stars {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 2.5rem;
+  line-height: 1;
+}
+
+.result-stars .star {
+  color: var(--star-off, #d2d2d7);
+}
+
+.result-stars .star.on {
+  color: #ffb800;
+  animation: star-pop 360ms cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+}
+
+.result-stars .star.on:nth-child(2) { animation-delay: 120ms; }
+.result-stars .star.on:nth-child(3) { animation-delay: 240ms; }
+
+.result-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.result-stats div {
+  padding: 8px;
+  border-radius: 12px;
+  background: var(--tile, #f5f5f7);
+}
+
+.result-stats dt {
+  font-size: 0.75rem;
+  color: var(--text-secondary, #6e6e73);
+}
+
+.result-stats dd {
+  margin: 2px 0 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--text, #1d1d1f);
+  font-variant-numeric: tabular-nums;
+}
+
+.result-note {
+  margin: 12px 0 0;
+  font-size: 0.875rem;
+}
+
+.new-record {
+  margin: 12px 0 0;
+  font-weight: 600;
+  color: #0071e3;
+}
+
+@keyframes dialog-fade {
+  from { opacity: 0; }
+}
+
+@keyframes dialog-rise {
+  from { opacity: 0; transform: translateY(16px) scale(0.98); }
+}
+
+@keyframes star-pop {
+  from { opacity: 0; transform: scale(0.4); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog-scrim,
+  .dialog-panel,
+  .result-stars .star.on {
+    animation: dialog-fade 150ms ease-out;
+  }
+}

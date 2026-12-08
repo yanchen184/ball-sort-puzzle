@@ -2,8 +2,8 @@
  * 試管倒球遊戲邏輯工具
  */
 
-// 顏色列表
-const COLORS = [
+// 顏色列表；前 12 色與既有存檔相同，順序不可改
+export const COLORS = [
   '#FF5252', // 紅色
   '#4CAF50', // 綠色
   '#2196F3', // 藍色
@@ -15,112 +15,62 @@ const COLORS = [
   '#E91E63', // 粉紅色
   '#00BCD4', // 青色
   '#673AB7', // 深紫色
-  '#3F51B5'  // 靛藍色
+  '#3F51B5', // 靛藍色
+  '#212121', // 黑色
+  '#F5F5F5', // 白色
+  '#CDDC39', // 萊姆色
+  '#880E4F'  // 酒紅色
 ];
 
 /**
- * 生成遊戲難題
+ * 帶種子的亂數（mulberry32），同一個種子產生同一串數字
+ * @param {number} seed
+ * @returns {() => number} 回傳 [0, 1) 的函式
+ */
+export const createRng = (seed) => {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+};
+
+const shuffle = (array, rng) => {
+  const result = [...array];
+  for (let i = result.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rng() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+};
+
+const isSortedTube = (tube, ballsPerTube) =>
+  tube.length === ballsPerTube && tube.every((ball) => ball === tube[0]);
+
+/**
+ * 生成遊戲難題：每色 ballsPerTube 顆，洗牌後依序裝進前面的試管，後面 emptyTubes 支留空；
+ * 開局有任何一支已經同色裝滿就重洗。
  * @param {number} tubeCount - 試管總數
- * @param {number} colorCount - 顏色種類數
+ * @param {number} colorCount - 顏色種類數（最多 COLORS.length）
  * @param {number} emptyTubes - 空試管數量
  * @param {number} ballsPerTube - 每個試管的球數
- * @returns {Array} - 初始化的試管狀態
+ * @param {() => number} [rng] - 亂數來源，預設 Math.random
+ * @returns {string[][]} - 試管陣列，索引 0 是最上面的球
  */
-export const generatePuzzle = (tubeCount, colorCount, emptyTubes, ballsPerTube) => {
-  // 檢查參數有效性
-  if (colorCount > COLORS.length) {
-    console.warn(`顏色數量超過預設顏色數 (${COLORS.length})，已自動調整`);
-    colorCount = COLORS.length;
-  }
-  
-  // 初始化試管數組
-  const tubes = Array(tubeCount).fill().map(() => []);
-  
-  // 計算有球的試管數量
+export const generatePuzzle = (tubeCount, colorCount, emptyTubes, ballsPerTube, rng = Math.random) => {
+  if (colorCount > COLORS.length) throw new RangeError(`顏色最多 ${COLORS.length} 種`);
   const filledTubes = tubeCount - emptyTubes;
-  
-  // 確保填充的試管數量足夠放下所有不同顏色的球
-  if (filledTubes < colorCount) {
-    console.warn('填充的試管數量不足以放下所有不同顏色的球');
-    return generatePuzzle(colorCount + emptyTubes, colorCount, emptyTubes, ballsPerTube);
+  if (filledTubes < colorCount) throw new RangeError('試管不夠裝下所有球');
+  const balls = COLORS.slice(0, colorCount).flatMap((color) => Array(ballsPerTube).fill(color));
+  for (;;) {
+    const shuffled = shuffle(balls, rng);
+    const tubes = Array.from({ length: tubeCount }, (_, index) =>
+      shuffled.slice(index * ballsPerTube, (index + 1) * ballsPerTube));
+    if (!tubes.some((tube) => isSortedTube(tube, ballsPerTube))) return tubes;
   }
-  
-  // 首先創建已排序的球 (每個試管都有相同顏色的球)
-  const sortedTubes = [];
-  for (let color = 0; color < colorCount; color++) {
-    const tube = [];
-    for (let i = 0; i < ballsPerTube; i++) {
-      tube.push(COLORS[color]);
-    }
-    sortedTubes.push(tube);
-  }
-  
-  // 添加任何額外的填充試管 (如果需要)
-  for (let i = colorCount; i < filledTubes; i++) {
-    sortedTubes.push([]);
-  }
-  
-  // 從排序的試管中隨機提取球並放入游戲試管
-  // 這裡我們實現一個更復雜的邏輯來確保遊戲有解
-  
-  // 1. 首先建立一個包含所有球的陣列
-  let allBalls = [];
-  sortedTubes.forEach(tube => {
-    allBalls = allBalls.concat(tube);
-  });
-  
-  // 2. 徹底洗牌
-  shuffle(allBalls);
-  
-  // 3. 將球重新分配到試管中，但確保沒有試管包含同一顏色的所有球
-  const filledTubesIndices = Array.from({ length: filledTubes }, (_, i) => i);
-  
-  for (let i = 0; i < allBalls.length; i++) {
-    let tubeIndex;
-    
-    // 對於最後一個同色球，確保它不與其他同色球放在同一試管
-    const ballColor = allBalls[i];
-    const isLastOfColor = allBalls.filter(b => b === ballColor).length === 1;
-    
-    if (isLastOfColor) {
-      // 找一個不包含這種顏色的試管
-      const availableTubes = filledTubesIndices.filter(idx => 
-        !tubes[idx].includes(ballColor) && tubes[idx].length < ballsPerTube
-      );
-      
-      // 如果找不到合適的試管，就隨機選一個有空間的試管
-      if (availableTubes.length === 0) {
-        const tubesWithSpace = filledTubesIndices.filter(idx => tubes[idx].length < ballsPerTube);
-        tubeIndex = tubesWithSpace[Math.floor(Math.random() * tubesWithSpace.length)];
-      } else {
-        tubeIndex = availableTubes[Math.floor(Math.random() * availableTubes.length)];
-      }
-    } else {
-      // 對於其他球，隨機選擇一個有空間的試管
-      const tubesWithSpace = filledTubesIndices.filter(idx => tubes[idx].length < ballsPerTube);
-      tubeIndex = tubesWithSpace[Math.floor(Math.random() * tubesWithSpace.length)];
-    }
-    
-    tubes[tubeIndex].push(allBalls[i]);
-  }
-  
-  // 確保遊戲開始時沒有試管是完美排序的
-  for (let i = 0; i < filledTubes; i++) {
-    if (tubes[i].length === ballsPerTube) {
-      const color = tubes[i][0];
-      const allSameColor = tubes[i].every(ball => ball === color);
-      
-      if (allSameColor) {
-        // 如果有完美排序的試管，就交換一些球打亂它
-        const otherTubeIdx = (i + 1) % filledTubes;
-        const temp = tubes[i][0];
-        tubes[i][0] = tubes[otherTubeIdx][0];
-        tubes[otherTubeIdx][0] = temp;
-      }
-    }
-  }
-  
-  return tubes;
 };
 
 /**
@@ -176,39 +126,6 @@ export const canMove = (tubes, fromIndex, toIndex) => {
   return topBall === targetTopBall;
 };
 
-/**
- * 輔助函數：洗牌算法
- * @param {Array} array - 要洗牌的數組
- */
-const shuffle = (array) => {
-  for (let i = array.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [array[i], array[j]] = [array[j], array[i]];
-  }
-};
-
-/**
- * 獲取提示 - 找到下一個可能的移動
- * @param {Array} tubes - 當前試管狀態
- * @returns {Object|null} - 提示移動，包含 fromIndex 和 toIndex，或 null 如果沒有可用提示
- */
-export const getHint = (tubes) => {
-  for (let i = 0; i < tubes.length; i++) {
-    for (let j = 0; j < tubes.length; j++) {
-      // 同一試管，跳過
-      if (i === j) continue;
-      
-      // 檢查是否可以移動
-      if (canMove(tubes, i, j)) {
-        return { fromIndex: i, toIndex: j };
-      }
-    }
-  }
-  
-  // 沒有可用提示
-  return null;
-};
-
 const SAVE_KEY = 'ballSortGame';
 const HIGH_SCORES_KEY = 'ballSortHighScores';
 const MAX_BALLS_PER_TUBE = 4;
@@ -238,7 +155,9 @@ const isValidGameState = (state) =>
   typeof state.difficulty === 'string' &&
   (state.moves === undefined ||
     (Array.isArray(state.moves) && state.moves.every((move) => isValidMove(move, state.tubes.length)))) &&
-  (state.gameTime === undefined || isNonNegativeInteger(state.gameTime));
+  (state.gameTime === undefined || isNonNegativeInteger(state.gameTime)) &&
+  (state.seed === undefined || Number.isInteger(state.seed)) &&
+  (state.par === undefined || state.par === null || isNonNegativeInteger(state.par));
 
 const readJson = (key) => {
   try {

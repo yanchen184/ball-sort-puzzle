@@ -9,7 +9,7 @@ export const DIFFICULTY_LEVELS = {
   EXPERT: { tubes: 13, colors: 10, emptyTubes: 3 },
   MASTER: { tubes: 15, colors: 12, emptyTubes: 3 },
   INSANE: { tubes: 16, colors: 14, emptyTubes: 2 },
-  NIGHTMARE: { tubes: 17, colors: 16, emptyTubes: 1 },
+  NIGHTMARE: { tubes: 18, colors: 16, emptyTubes: 2 },
 };
 
 export const DIFFICULTY_NAMES = {

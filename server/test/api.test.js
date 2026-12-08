@@ -185,6 +185,18 @@ describe('API 盤面', () => {
     assert.equal(stale.status, 409);
   });
 
+  it('開局回傳 seed 與參考步數；帶 seed 重玩同一盤；題庫外的 seed 回 400', async () => {
+    const { app } = setup();
+    const ticket = player('user-a', '阿明');
+    const first = (await post(app, '/api/puzzles', ticket, { difficulty: 'BEGINNER' })).body.puzzle;
+    assert.ok(Number.isInteger(first.seed));
+    assert.ok(Number.isInteger(first.par) && first.par > 0);
+    const replay = (await post(app, '/api/puzzles', ticket, { difficulty: 'BEGINNER', seed: first.seed })).body.puzzle;
+    assert.deepEqual([replay.seed, replay.par, replay.tubes], [first.seed, first.par, first.tubes]);
+    const bad = await post(app, '/api/puzzles', ticket, { difficulty: 'BEGINNER', seed: 999999 });
+    assert.deepEqual([bad.status, bad.body.error], [400, '題庫沒有這一題']);
+  });
+
   it('錯誤輸入：難度、JSON、過大內容、未知路徑', async () => {
     const { app } = setup();
     const ticket = player('user-a', '阿明');

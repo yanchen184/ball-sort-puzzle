@@ -1,250 +1,108 @@
 .tube {
-  position: relative;
-  width: 60px;
-  height: 240px;
-  margin: 6px; /* 從 8px 減小為 6px 以使管子排列更密集 */
-  box-sizing: border-box;
-  flex: 0 1 auto;
+  flex: 0 1 76px;
   min-width: 44px;
+  margin: 0;
+  padding: 0;
+  border: 2px solid var(--tube-edge);
+  border-radius: 14px 14px 38px 38px;
+  background: var(--tube-glass);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5), inset 6px 0 10px rgba(255, 255, 255, 0.35);
+  color: inherit;
   cursor: pointer;
-  transition: transform 0.2s, box-shadow 0.3s;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  transition: transform 100ms ease-out, border-color 150ms, box-shadow 150ms;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tube:active {
+  transform: scale(0.97);
 }
 
 .tube.selected {
-  transform: translateY(-10px);
-  box-shadow: 0 10px 15px rgba(0, 0, 0, 0.2);
-  z-index: 10; /* 確保選中的管子在最上層 */
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-ring), 0 6px 20px var(--accent-ring);
 }
 
 .tube.hinted {
-  animation: pulse 1.5s infinite;
+  border-color: var(--accent);
+  border-style: dashed;
 }
 
 .tube.source {
-  border: 2px dashed transparent;
-  animation: borderPulse 1.5s infinite;
+  border-style: solid;
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+.tube.shake {
+  animation: tube-shake 320ms ease-out;
 }
 
 .tube-content {
-  position: relative;
-  width: 100%;
-  height: 200px;
-  background-color: rgba(255, 255, 255, 0.7); /* 增加透明度以便更好地看到試管內部 */
-  border: 2px solid #333;
-  border-bottom: none;
-  border-radius: 10px 10px 0 0;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
-  overflow: hidden;
-  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.1); /* 內部陰影效果 */
-}
-
-.dark .tube-content {
-  background-color: rgba(60, 60, 60, 0.7);
-  border-color: #555;
-  box-shadow: inset 0 0 8px rgba(255, 255, 255, 0.05);
-}
-
-.tube-bottom {
-  width: 60px;
-  height: 20px;
-  background-color: #333;
-  border-radius: 0 0 30px 30px;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15); /* 為底部添加陰影 */
-}
-
-.dark .tube-bottom {
-  background-color: #555;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
-}
-
-.ball {
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  margin: 0 auto;
-  box-shadow: inset -5px -5px 10px rgba(0, 0, 0, 0.2);
-  border: 1px solid rgba(0, 0, 0, 0.3);
-  transition: transform 0.3s;
-}
-
-.dark .ball {
-  box-shadow: inset -5px -5px 10px rgba(0, 0, 0, 0.4);
-  border: 1px solid rgba(0, 0, 0, 0.5);
-}
-
-.empty-space {
-  width: 50px;
-  height: 50px;
-  margin: 0 auto;
-}
-
-/* 球的顏色動畫效果 */
-.ball:hover {
-  transform: scale(1.05);
-}
-
-/* 提示動畫 */
-@keyframes pulse {
-  0% {
-    box-shadow: 0 0 0 0 rgba(33, 150, 243, 0.6);
-  }
-  70% {
-    box-shadow: 0 0 0 15px rgba(33, 150, 243, 0);
-  }
-  100% {
-    box-shadow: 0 0 0 0 rgba(33, 150, 243, 0);
-  }
-}
-
-@keyframes borderPulse {
-  0% {
-    border-color: rgba(76, 175, 80, 0.8);
-  }
-  50% {
-    border-color: rgba(76, 175, 80, 0.3);
-  }
-  100% {
-    border-color: rgba(76, 175, 80, 0.8);
-  }
-}
-
-/* 響應式設計 - 大屏幕 */
-@media (min-width: 1200px) {
-  .tube {
-    width: 62px; /* 比上一版本稍小 */
-    height: 260px;
-    margin: 8px 6px; /* 水平間距減小以增加密度 */
-  }
-  
-  .tube-content {
-    height: 220px;
-  }
-  
-  .tube-bottom {
-    width: 62px;
-    height: 22px;
-  }
-  
-  .ball, .empty-space {
-    width: 52px;
-    height: 52px;
-  }
-}
-
-/* 響應式設計 - 平板 */
-@media (max-width: 991px) {
-  .tube {
-    width: 52px; /* 稍微減小 */
-    height: 220px;
-    margin: 5px; /* 減小間距 */
-  }
-  
-  .tube-content {
-    height: 190px;
-  }
-  
-  .tube-bottom {
-    width: 52px;
-    height: 18px;
-  }
-  
-  .ball, .empty-space {
-    width: 42px;
-    height: 42px;
-  }
-}
-
-/* 響應式設計 - 手機 */
-@media (max-width: 768px) {
-  .tube {
-    width: 46px; /* 更小以適應更小的屏幕 */
-    height: 200px;
-    margin: 3px; /* 更小的間距 */
-  }
-  
-  .tube-content {
-    height: 180px;
-  }
-  
-  .tube-bottom {
-    width: 46px;
-    height: 15px;
-  }
-  
-  .ball, .empty-space {
-    width: 36px;
-    height: 36px;
-  }
-}
-
-/* 超小屏幕設備 */
-@media (max-width: 480px) {
-  .tube {
-    width: 44px;
-    height: 180px;
-    margin: 2px; /* 非常小的間距 */
-  }
-  
-  .tube-content {
-    height: 160px;
-  }
-  
-  .tube-bottom {
-    width: 44px;
-    height: 12px;
-  }
-  
-  .ball, .empty-space {
-    width: 33px;
-    height: 33px;
-  }
-}
-
-/* 極小屏幕設備 */
-@media (max-width: 350px) {
-  .tube {
-    width: 44px;
-    height: 170px;
-    margin: 0;
-  }
-  
-  .tube-content {
-    height: 150px;
-    border-width: 1px;
-  }
-  
-  .tube-bottom {
-    width: 44px;
-    height: 10px;
-  }
-  
-  .ball, .empty-space {
-    width: 32px;
-    height: 32px;
-  }
-  
-  .ball {
-    border-width: 1px;
-  }
-}
-
-/* 管子縮窄時球與底座跟著管寬縮小 */
-.tube-bottom {
-  max-width: 100%;
+  align-items: center;
+  gap: 1px;
+  padding: 30px 12px 8px;
 }
 
 .ball,
 .empty-space {
-  max-width: 100%;
-  height: auto;
-  aspect-ratio: 1 / 1;
+  width: 100%;
+  max-width: 50px;
+  aspect-ratio: 1;
+  border-radius: 50%;
 }
 
 .ball {
-  max-width: calc(100% - 2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-image: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 45%),
+    radial-gradient(circle at 50% 120%, rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0) 60%);
+  box-shadow: inset 0 -2px 3px rgba(0, 0, 0, 0.18);
+}
+
+.ball.landed {
+  animation: ball-land 280ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.ball-mark {
+  width: 46%;
+  height: 46%;
+}
+
+.tube-bottom {
+  display: none;
+}
+
+@keyframes tube-shake {
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
+}
+
+@keyframes ball-land {
+  from { transform: translateY(-24px); opacity: 0.6; }
+}
+
+@media (max-width: 480px) {
+  .tube {
+    border-width: 1.5px;
+    border-radius: 10px 10px 24px 24px;
+  }
+
+  .tube-content {
+    gap: 1px;
+    padding: 20px 4px 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tube.shake {
+    border-color: var(--warn-text);
+  }
+
+  .ball.landed {
+    animation: none;
+  }
 }

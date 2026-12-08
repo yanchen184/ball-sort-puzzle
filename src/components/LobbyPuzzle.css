@@ -4,125 +4,141 @@
   align-items: center;
   gap: 16px;
   width: 100%;
-  max-width: 1200px;
 }
 
 .lobby-card {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: 12px;
-  width: 100%;
-  max-width: 640px;
   box-sizing: border-box;
-  padding: 16px;
-  border-radius: 12px;
-  background: #fff;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+  width: min(480px, 100%);
+  padding: 32px 24px;
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
   text-align: center;
 }
 
-.lobby-card p {
+.lobby-title {
   margin: 0;
-}
-
-.lobby-field {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  font-size: 1.5rem;
   font-weight: 600;
-}
-
-.lobby-field input,
-.lobby-field select {
-  padding: 6px 10px;
-  border: 1px solid #ccc;
-  border-radius: 8px;
-  font-size: 1rem;
-}
-
-.lobby-field input[readonly] {
-  background: #f3f3f3;
-  color: #333;
-}
-
-.lobby-primary,
-.lobby-secondary {
-  padding: 8px 16px;
-  border-radius: 8px;
-  font-size: 1rem;
-  cursor: pointer;
-}
-
-.lobby-primary {
-  border: none;
-  background: #2e7d32;
-  color: #fff;
-}
-
-.lobby-secondary {
-  border: 1px solid #999;
-  background: #fff;
-  color: #333;
-}
-
-.lobby-primary:active,
-.lobby-secondary:active {
-  transform: scale(0.97);
-}
-
-.lobby-primary:disabled,
-.lobby-secondary:disabled {
-  opacity: 0.6;
-  cursor: default;
-}
-
-.lobby-stats,
-.lobby-score {
-  margin: 0;
-  font-variant-numeric: tabular-nums;
-}
-
-.lobby-result {
-  margin: 8px 0 0;
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: #2e7d32;
-}
-
-.lobby-error {
-  width: 100%;
-  max-width: 640px;
-  box-sizing: border-box;
-  margin: 0;
-  padding: 10px 14px;
-  border-radius: 8px;
-  background: #fdecea;
-  color: #b71c1c;
-  text-align: center;
+  letter-spacing: -0.01em;
 }
 
 .lobby-note {
-  color: #666;
+  margin: 0;
+  color: var(--text-secondary);
 }
 
-.mode-tabs {
+.lobby-error-text {
+  color: var(--error-text);
+}
+
+.lobby-welcome .btn {
+  margin-top: 8px;
+}
+
+.lobby-account {
   display: flex;
-  justify-content: center;
-  gap: 8px;
-  margin-bottom: 16px;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 12px;
+  padding: 0 0 12px;
+  border-bottom: 1px solid var(--border);
 }
 
-.mode-tabs a {
-  padding: 6px 16px;
-  border: 1px solid #61dafb;
-  border-radius: 999px;
-  color: #282c34;
-  text-decoration: none;
+.lobby-player input {
+  width: 9em;
+  height: 44px;
+  box-sizing: border-box;
+  padding: 0 14px;
+  border: none;
+  border-radius: 12px;
+  background: var(--tile);
+  color: var(--text);
+  font-weight: 600;
 }
 
-.mode-tabs a[aria-current='page'] {
-  background: #282c34;
-  color: #fff;
+.lobby-stats {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.btn-quiet {
+  min-height: 44px;
+  padding: 0 16px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--accent);
+}
+
+.btn-quiet:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--tile);
+}
+
+.lobby-empty {
+  margin: 48px 0 32px;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.status-bar[data-tone='success'] {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.lobby-board .status-bar {
+  margin-top: 12px;
+}
+
+.lobby-controls {
+  display: flex;
+}
+
+.lobby-controls .btn {
+  flex: 1;
+}
+
+.lobby-error {
+  box-sizing: border-box;
+  width: min(960px, 100%);
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--error-bg);
+  color: var(--error-text);
+  text-align: center;
+}
+
+@media (max-width: 480px) {
+  .lobby-account {
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    margin-bottom: 8px;
+    padding-bottom: 8px;
+  }
+
+  .lobby-player {
+    flex: 1;
+  }
+
+  .lobby-player input {
+    width: 100%;
+  }
+
+  .lobby-stats {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
 }

@@ -18,7 +18,7 @@ mkdirSync(SCREENSHOT_DIR, { recursive: true });
 
 async function shot(page, name) {
   await page.waitForTimeout(400);
-  await page.screenshot({ path: `${SCREENSHOT_DIR}/${name}.png`, fullPage: true });
+  await page.screenshot({ path: `${SCREENSHOT_DIR}/${name}.png` });
 }
 
 const panel = (page) => page.getByTestId('lobby-puzzle');
@@ -73,7 +73,19 @@ const apiCall = (page, path, { authorization, method = 'GET', body } = {}) =>
 /** 服務端只接受每張票一次，每個請求都向大廳取新票。 */
 const bearer = async (page) => `Bearer ${await ticketOf(page)}`;
 const me = async (page) => (await apiCall(page, '/api/me', { authorization: await bearer(page) })).body;
+const DESKTOP = { width: 1440, height: 900 };
 const noHorizontalScroll = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+const boardClearOfControls = (page) => page.evaluate(() => {
+  const tubes = [...document.querySelectorAll('[data-testid^="lobby-tube-"]')].map((node) => node.getBoundingClientRect());
+  const controls = document.querySelector('.lobby-controls').getBoundingClientRect();
+  const status = document.querySelector('.lobby-board .status-bar').getBoundingClientRect();
+  return {
+    lowestTubeBottom: Math.round(Math.max(...tubes.map((r) => r.bottom))),
+    statusBottom: Math.round(status.bottom),
+    controlsTop: Math.round(controls.top),
+    viewportHeight: window.innerHeight,
+  };
+});
 
 const b64url = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
 const decodePart = (part) => JSON.parse(Buffer.from(part, 'base64url').toString('utf8'));
@@ -96,20 +108,20 @@ function unknownKid(ticket) {
 
 /** 從真實畫面點來源試管、再點目標試管；等服務端回應並確認步數更新。 */
 async function pourViaUi(page, { from, to }) {
-  const before = Number((await page.getByTestId('lobby-moves').textContent()).match(/步數 (\d+)/)[1]);
+  const before = Number((await page.getByTestId('lobby-moves').textContent()).trim());
   await tube(page, from).click();
   await expect(tube(page, from)).toHaveClass(/selected/);
   const response = page.waitForResponse((res) => res.url().endsWith(MOVES_PATH));
   await tube(page, to).click();
   expect((await response).status()).toBe(200);
-  await expect(page.getByTestId('lobby-moves')).toContainText(`步數 ${before + 1}`);
+  await expect(page.getByTestId('lobby-moves')).toHaveText(String(before + 1));
 }
 
 test('LOBBY-UI 倒球大廳帳號：登入、完整一局、身分權限、錯票、重放、登出、手機寬度', async ({ browser }) => {
   const ming = { name: '阿明', email: `ming-${RUN}@example.test` };
   const mei = { name: '小美', email: `mei-${RUN}@example.test` };
 
-  const contextA = await browser.newContext();
+  const contextA = await browser.newContext({ viewport: DESKTOP });
   const page = await contextA.newPage();
 
   // 1. 預設是大廳帳號（未登入）→ 本機遊戲 → 切回大廳帳號 → 大廳註冊 → 回到大廳帳號模式
@@ -141,7 +153,7 @@ test('LOBBY-UI 倒球大廳帳號：登入、完整一局、身分權限、錯�
   await page.getByTestId('lobby-new-game').click();
   expect((await started).status()).toBe(200);
   await expect(board(page)).toHaveAttribute('data-puzzle-status', 'playing');
-  await expect(page.getByTestId('lobby-moves')).toContainText('難度 入門｜步數 0');
+  await expect(page.getByTestId('lobby-moves')).toHaveText('0');
   await shot(page, '05-puzzle-started');
   const opening = await me(page);
   const [firstStep] = solve(opening.puzzle.tubes);
@@ -151,13 +163,13 @@ test('LOBBY-UI 倒球大廳帳號：登入、完整一局、身分權限、錯�
   await page.reload();
   await expect(panel(page)).toHaveAttribute('data-status', 'signed-in');
   await expect(board(page)).toHaveAttribute('data-puzzle-id', before.puzzle.id);
-  await expect(page.getByTestId('lobby-moves')).toContainText('步數 1');
+  await expect(page.getByTestId('lobby-moves')).toHaveText('1');
   const afterReload = await me(page);
   expect(afterReload.puzzle).toEqual(before.puzzle);
   checks.reloadKeepsPuzzle = { puzzleId: before.puzzle.id, moveCount: afterReload.puzzle.moveCount, same: true };
 
   // 3. 身分權限：另一個大廳帳號拿阿明的盤面 id 倒球、復原都被拒，阿明的盤面不變
-  const contextB = await browser.newContext();
+  const contextB = await browser.newContext({ viewport: DESKTOP });
   const pageB = await contextB.newPage();
   await pageB.goto(`${GAME_BASE}#lobby`);
   await expect(panel(pageB)).toHaveAttribute('data-status', 'signed-out');
@@ -191,7 +203,7 @@ test('LOBBY-UI 倒球大廳帳號：登入、完整一局、身分權限、錯�
   const undone = page.waitForResponse((res) => res.url().endsWith('/api/puzzles/current/undo'));
   await page.getByTestId('lobby-undo').click();
   expect((await undone).status()).toBe(200);
-  await expect(page.getByTestId('lobby-moves')).toContainText('步數 0');
+  await expect(page.getByTestId('lobby-moves')).toHaveText('0');
   await expect(page.getByTestId('lobby-undo')).toBeDisabled();
   const afterUndo = await me(page);
   expect(afterUndo.puzzle.tubes).toEqual(opening.puzzle.tubes);
@@ -208,7 +220,11 @@ test('LOBBY-UI 倒球大廳帳號：登入、完整一局、身分權限、錯�
   await expect(page.getByTestId('lobby-stats')).toContainText('戰績：1 局 完成 1 局');
   await expect(page.getByTestId('lobby-stats')).toContainText(`入門最佳：${plan.length} 步`);
   await expect(page.getByTestId('lobby-undo')).toHaveCount(0);
+  await expect(page.getByTestId('result-dialog')).toBeVisible();
   await shot(page, '08-puzzle-solved');
+  const desktopClearance = await boardClearOfControls(page);
+  expect(desktopClearance.statusBottom).toBeLessThanOrEqual(desktopClearance.controlsTop);
+  checks.desktop = { viewport: '1440x900', boardClearOfControls: desktopClearance };
   const solved = await me(page);
   const afterSolved = await apiCall(page, MOVES_PATH, { authorization: await bearer(page), method: 'POST', body: { puzzleId, from: 0, to: 1 } });
   expect(afterSolved).toMatchObject({ status: 409, body: { error: '這局已經完成' } });
@@ -216,7 +232,7 @@ test('LOBBY-UI 倒球大廳帳號：登入、完整一局、身分權限、錯�
 
   // 6. 放棄：開新局倒一步後按「放棄並開新局」，記一局未完成
   const second = page.waitForResponse((res) => res.url().endsWith('/api/puzzles'));
-  await page.getByTestId('lobby-new-game').click();
+  await page.getByTestId('result-next').click();
   expect((await second).status()).toBe(200);
   await expect(board(page)).toHaveAttribute('data-puzzle-status', 'playing');
   await expect(page.getByTestId('lobby-stats')).toContainText('戰績：1 局 完成 1 局');
@@ -225,7 +241,7 @@ test('LOBBY-UI 倒球大廳帳號：登入、完整一局、身分權限、錯�
   await expect(page.getByTestId('lobby-new-game')).toHaveText('放棄並開新局');
   await page.getByTestId('lobby-new-game').click();
   await expect(page.getByTestId('lobby-stats')).toContainText('戰績：2 局 完成 1 局');
-  await expect(page.getByTestId('lobby-moves')).toContainText('步數 0');
+  await expect(page.getByTestId('lobby-moves')).toHaveText('0');
   await shot(page, '09-abandoned');
   const abandoned = await me(page);
   expect(abandoned.puzzle.id).not.toBe(secondPuzzle.puzzle.id);
@@ -330,9 +346,33 @@ test('LOBBY-UI 倒球大廳帳號：登入、完整一局、身分權限、錯�
   await pourViaUi(mobilePage, solve((await me(mobilePage)).puzzle.tubes)[0]);
   await shot(mobilePage, '14-mobile-board');
   const boardFits = await noHorizontalScroll(mobilePage);
+  const clearance = await boardClearOfControls(mobilePage);
   expect(guestFits).toBe(true);
   expect(boardFits).toBe(true);
-  checks.mobile = { viewport: '390x844', signedOutNoHorizontalScroll: guestFits, boardNoHorizontalScroll: boardFits };
+  expect(clearance.lowestTubeBottom).toBeLessThanOrEqual(clearance.controlsTop);
+  expect(clearance.statusBottom).toBeLessThanOrEqual(clearance.controlsTop);
+  for (const step of solve((await me(mobilePage)).puzzle.tubes)) await pourViaUi(mobilePage, step);
+  const mobileResult = mobilePage.getByTestId('result-dialog');
+  await expect(mobileResult).toBeInViewport({ ratio: 1 });
+  await shot(mobilePage, '15-mobile-result');
+  const replayed = mobilePage.waitForResponse((res) => res.url().endsWith('/api/puzzles'));
+  await mobilePage.getByTestId('result-replay').click();
+  expect((await replayed).status()).toBe(200);
+  await expect(board(mobilePage)).toHaveAttribute('data-puzzle-status', 'playing');
+  const mobileReplay = await me(mobilePage);
+  expect(mobileReplay.puzzle.tubes).toEqual(abandoned.puzzle.tubes);
+  await shot(mobilePage, '16-mobile-replay');
+  for (const step of solve(mobileReplay.puzzle.tubes)) await pourViaUi(mobilePage, step);
+  await mobilePage.getByTestId('result-lobby').click();
+  await mobilePage.waitForURL((url) => url.origin === LOBBY_ORIGIN);
+  checks.mobile = {
+    viewport: '390x844',
+    signedOutNoHorizontalScroll: guestFits,
+    boardNoHorizontalScroll: boardFits,
+    boardClearOfControls: clearance,
+    replaySameOpening: true,
+    backToLobby: mobilePage.url(),
+  };
   await mobileGuest.close();
   await mobileSigned.close();
 

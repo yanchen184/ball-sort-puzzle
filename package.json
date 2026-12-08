@@ -20,7 +20,10 @@
     "test:server": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"server/test/*.test.js\"",
     "test:lobby": "playwright test --config tests/lobby/playwright.config.mjs",
     "eject": "react-scripts eject",
-    "deploy": "npm run build && cd server && npx wrangler@4.171.1 deploy"
+    "deploy": "npm run build && cd server && npx wrangler@4.171.1 deploy",
+    "bank:build": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-puzzle-bank.mjs",
+    "bank:verify": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-puzzle-bank.mjs --verify",
+    "metrics": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/metrics.mjs"
   },
   "eslintConfig": {
     "extends": [

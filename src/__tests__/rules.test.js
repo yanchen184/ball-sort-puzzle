@@ -1,67 +1,105 @@
-import { canMove, generatePuzzle, getHint, isSolved } from '../utils/gameUtils';
-import { G, R, isSolvable, seededRandom } from '../testSupport/puzzles';
+import { COLORS, canMove, createRng, generatePuzzle, isSolved } from '../utils/gameUtils';
+import { DIFFICULTY_LEVELS } from '../utils/difficulty';
+import { PUZZLE_BANK } from '../utils/puzzleBank';
+import { parOf, pickPuzzle, puzzleFromSeed } from '../utils/puzzles';
+import { applyMove, solve } from '../utils/solver';
+import { G, R } from '../testSupport/puzzles';
 
-const LEVELS = [
-  ['BEGINNER', 7, 3, 4],
-  ['EASY', 9, 4, 5],
-  ['MEDIUM', 9, 6, 3],
-  ['HARD', 11, 8, 3],
-  ['EXPERT', 13, 10, 3],
-  ['MASTER', 15, 12, 3],
-  ['INSANE', 16, 14, 2],
-  ['NIGHTMARE', 17, 16, 1],
-];
+const B = '#2196F3';
+const LEVELS = Object.entries(DIFFICULTY_LEVELS);
+const SAMPLES = 15;
 
-beforeEach(() => {
-  jest.spyOn(console, 'warn').mockImplementation(() => {});
-  jest.spyOn(Math, 'random').mockImplementation(seededRandom(20261205));
+const sampleSeeds = (difficulty) => {
+  const bank = PUZZLE_BANK[difficulty];
+  const step = Math.max(1, Math.floor(bank.length / SAMPLES));
+  return bank.filter((_, index) => index % step === 0).slice(0, SAMPLES);
+};
+
+describe('LOG-4 canMove 規則矩陣', () => {
+  test.each([
+    ['來源空管', [[], [R]], 0, 1, false],
+    ['目標已滿', [[R], [R, R, R, R]], 0, 1, false],
+    ['目標頂端同色', [[R, G], [R]], 0, 1, true],
+    ['目標頂端異色', [[R], [G, G]], 0, 1, false],
+    ['目標空管', [[R, G], []], 0, 1, true],
+    ['目標有三顆同色、還能放一顆', [[R], [R, R, R]], 0, 1, true],
+  ])('%s', (_, tubes, from, to, expected) => {
+    expect(canMove(tubes, from, to)).toBe(expected);
+  });
 });
 
-afterEach(() => jest.restoreAllMocks());
-
-test('RULE-1 只能放到同色球上或空管', () => {
-  const tubes = [[R, G], [R], [G], []];
-  expect(canMove(tubes, 0, 1)).toBe(true);
-  expect(canMove(tubes, 0, 2)).toBe(false);
-  expect(canMove(tubes, 0, 3)).toBe(true);
+describe('LOG-4 isSolved 規則矩陣', () => {
+  test.each([
+    ['全部同色裝滿加空管', [[R, R, R, R], [G, G, G, G], []], true],
+    ['全部空管', [[], []], true],
+    ['同色但未滿', [[R, R], [R, R]], false],
+    ['裝滿但混色', [[R, R, R, G], [G, G, G, R]], false],
+  ])('%s', (_, tubes, expected) => {
+    expect(isSolved(tubes)).toBe(expected);
+  });
 });
 
-test('RULE-2 空管不能當來源，滿管不能當目標', () => {
-  const tubes = [[], [R], [R, R, R, R]];
-  expect(canMove(tubes, 0, 1)).toBe(false);
-  expect(canMove(tubes, 1, 2)).toBe(false);
+describe('LOG-1 題庫盤面不變量', () => {
+  test.each(LEVELS)('%s', (difficulty, level) => {
+    expect(PUZZLE_BANK[difficulty].length).toBeGreaterThanOrEqual(100);
+    sampleSeeds(difficulty).forEach(([seed]) => {
+      const tubes = puzzleFromSeed(difficulty, seed);
+      const balls = tubes.flat();
+      expect(tubes).toHaveLength(level.tubes);
+      expect(tubes.filter((tube) => tube.length === 0)).toHaveLength(level.emptyTubes);
+      expect(balls).not.toContain(undefined);
+      expect(new Set(balls).size).toBe(level.colors);
+      new Set(balls).forEach((color) => expect(balls.filter((ball) => ball === color)).toHaveLength(4));
+      tubes.forEach((tube) => expect(tube.length === 4 && tube.every((ball) => ball === tube[0])).toBe(false));
+    });
+  });
 });
 
-test('RULE-3 每管都是空的或裝滿四顆同色球才算完成', () => {
-  expect(isSolved([[R, R, R, R], []])).toBe(true);
-  expect(isSolved([[R, R], [R, R]])).toBe(false);
-  expect(isSolved([[R, R, R, G], [G, G, G, R]])).toBe(false);
+test('LOG-2 同一個種子產生同一盤；不同種子大多不同', () => {
+  expect(generatePuzzle(9, 6, 3, 4, createRng(42))).toEqual(generatePuzzle(9, 6, 3, 4, createRng(42)));
+  expect(puzzleFromSeed('HARD', 7)).toEqual(puzzleFromSeed('HARD', 7));
+  expect(puzzleFromSeed('HARD', 7)).not.toEqual(puzzleFromSeed('HARD', 8));
 });
 
-test.each(LEVELS)('RULE-4 %s 抽樣 50 題都有解，每色四顆球', (_, tubeCount, colors, empty) => {
-  for (let i = 0; i < 50; i += 1) {
-    const tubes = generatePuzzle(tubeCount, colors, empty, 4);
-    const balls = tubes.flat();
-    expect(tubes).toHaveLength(tubeCount);
-    new Set(balls).forEach((color) => expect(balls.filter((ball) => ball === color)).toHaveLength(4));
-    expect(isSolvable(tubes)).toBe(true);
+describe('LOG-3 題庫抽樣：求解步數等於參考步數，逐步重放都合法且終局完成', () => {
+  test.each(LEVELS)('%s', (difficulty) => {
+    sampleSeeds(difficulty).slice(0, 5).forEach(([seed, par]) => {
+      const result = solve(puzzleFromSeed(difficulty, seed));
+      expect(result.status).toBe('solved');
+      expect(result.moves).toHaveLength(par);
+      const end = result.moves.reduce((tubes, move) => {
+        expect(canMove(tubes, move.from, move.to)).toBe(true);
+        return applyMove(tubes, move);
+      }, puzzleFromSeed(difficulty, seed));
+      expect(isSolved(end)).toBe(true);
+    });
+  });
+});
+
+test('LOG-8 pickPuzzle 只會抽題庫裡的題，parOf 對得上', () => {
+  const rng = createRng(1);
+  for (let i = 0; i < 20; i += 1) {
+    const { seed, par, tubes } = pickPuzzle('MEDIUM', rng);
+    expect(parOf('MEDIUM', seed)).toBe(par);
+    expect(tubes).toEqual(puzzleFromSeed('MEDIUM', seed));
   }
+  expect(parOf('MEDIUM', -1)).toBeNull();
+  expect(() => puzzleFromSeed('GOD', 1)).toThrow(RangeError);
 });
 
-test.each(LEVELS.slice(-2))('RULE-G1 缺口：%s 只有 12 色，管子沒有裝滿', (_, tubeCount, colors, empty) => {
-  const tubes = generatePuzzle(tubeCount, colors, empty, 4);
-  expect(new Set(tubes.flat()).size).toBe(12);
-  expect(tubes.some((tube) => tube.length > 0 && tube.length < 4)).toBe(true);
+test('高難度用到 12 色以上，管子都裝滿（原 G1 缺口已修）', () => {
+  const tubes = puzzleFromSeed('NIGHTMARE', PUZZLE_BANK.NIGHTMARE[0][0]);
+  expect(new Set(tubes.flat()).size).toBe(16);
+  expect(tubes.every((tube) => tube.length === 0 || tube.length === 4)).toBe(true);
 });
 
-test('RULE-G2 缺口：打散同色管時可能與空管交換出不存在的球', () => {
-  const noShuffle = Array(47).fill(0.9999);
-  const firstColorInLastTube = Array(4).fill(0.9999);
-  const queue = [...noShuffle, ...firstColorInLastTube];
-  Math.random.mockImplementation(() => (queue.length > 0 ? queue.shift() : 0));
-  expect(generatePuzzle(16, 14, 2, 4).flat()).toContain(undefined);
+test('顏色超過色表或試管不夠時拋 RangeError，不會產生 undefined 球（原 G2 缺口已修）', () => {
+  expect(() => generatePuzzle(20, COLORS.length + 1, 2, 4)).toThrow(RangeError);
+  expect(() => generatePuzzle(5, 4, 2, 4)).toThrow(RangeError);
+  const rng = createRng(3);
+  for (let i = 0; i < 200; i += 1) expect(generatePuzzle(16, 14, 2, 4, rng).flat()).not.toContain(undefined);
 });
 
-test('RULE-G3 缺口：提示會拆掉已完成的管', () => {
-  expect(getHint([[R, R, R, R], [], [G, G, G], [G]])).toEqual({ fromIndex: 0, toIndex: 1 });
+test('B 色常數與色表一致', () => {
+  expect(COLORS.slice(0, 3)).toEqual([R, G, B]);
 });
