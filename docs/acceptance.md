@@ -107,6 +107,6 @@
 
 | ID | 檢查 | 結果 |
 |----|------|------|
-| PROD-1 | PR checks 全綠後合併 main，deploy workflow 成功 | 待合併後回填 |
-| PROD-2 | `curl` 正式 API：未帶票證回 401、CORS 白名單正確 | 待合併後回填 |
-| PROD-3 | 從 `https://game.yanchen.app` 以既有帳號進入倒球，開局 → 解完 → 戰績更新（round-trip） | 待合併後回填 |
+| PROD-1 | PR checks 全綠後合併 main，deploy workflow 成功 | ✅ PR #9 合併，deploy run 48016879639 成功；`https://ballsort.yanchen.app/version.txt` = `b654056`（main） |
+| PROD-2 | `curl` 正式 API：未帶票證回 401、CORS 白名單正確 | ✅ `/api/me` 未帶票證 401、假票證 401「票證格式錯誤」；Origin `https://ballsort.yanchen.app` 預檢 204 並回 Allow-Origin；`https://evil.example` 403 |
+| PROD-3 | 從 `https://game.yanchen.app` 以既有帳號進入倒球，開局 → 解完 → 戰績更新（round-trip） | ✅ 2026-12-08 既有帳號登入大廳，點倒球卡片進入；桌機 1440 與手機 390 各解完一局入門（11 步 = 參考步數），完成局數 0→1→2，重新整理後仍為 2，無橫向捲動。截圖與結果：`docs/screenshots/prod-2026-12-08/`（帳號名稱已遮蔽） |
