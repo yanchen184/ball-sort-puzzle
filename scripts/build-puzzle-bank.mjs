@@ -1,13 +1,13 @@
-// 產生 src/utils/puzzleBank.js：每個難度從種子 1 起依序出題，求解器解得出的前 PER_LEVEL 題收錄為 [seed, par]。
+// 產生 src/utils/puzzleBank.js：每個難度從種子 1 起依序出題，經 proveSolvable 證明有解且有參考解的前 PER_LEVEL 題收錄為 [seed, par]；
+// 無解、未判定或沒有參考解的種子略過，改用下一個種子。
 // 執行：node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-puzzle-bank.mjs
-// 加 --verify 則不寫檔，改為重放題庫每一題的解法並檢查步數與 par 相同。
+// 加 --verify 則不寫檔，改為重新證明題庫每一題有解，並重放參考解、檢查步數與 par 相同。
 import { writeFileSync } from 'node:fs';
 import { BALLS_PER_TUBE, DIFFICULTY_LEVELS } from '../src/utils/difficulty.js';
 import { createRng, generatePuzzle, canMove, isSolved } from '../src/utils/gameUtils.js';
-import { applyMove, solve } from '../src/utils/solver.js';
+import { applyMove, proveSolvable } from '../src/utils/solver.js';
 
 const PER_LEVEL = 120;
-const SOLVER = { maxNodes: 200000, weight: 2 };
 const OUT = new URL('../src/utils/puzzleBank.js', import.meta.url);
 
 const tubesOf = (difficulty, seed) => {
@@ -28,19 +28,23 @@ const build = () => {
   const bank = {};
   for (const difficulty of Object.keys(DIFFICULTY_LEVELS)) {
     const entries = [];
-    const skipped = { unsolvable: 0, unknown: 0 };
+    const skipped = { unsolvable: 0, unknown: 0, noPar: 0 };
     for (let seed = 1; entries.length < PER_LEVEL; seed += 1) {
       const tubes = tubesOf(difficulty, seed);
-      const result = solve(tubes, SOLVER);
+      const result = proveSolvable(tubes);
       if (result.status !== 'solved') {
         skipped[result.status] += 1;
         continue;
       }
       if (!replays(tubes, result.moves)) throw new Error(`${difficulty} seed ${seed} 解法重放失敗`);
-      entries.push([seed, result.moves.length]);
+      if (result.par === null) {
+        skipped.noPar += 1;
+        continue;
+      }
+      entries.push([seed, result.par]);
     }
     bank[difficulty] = entries;
-    console.log(difficulty, `收錄 ${entries.length}`, `略過 無解 ${skipped.unsolvable} 未知 ${skipped.unknown}`);
+    console.log(difficulty, `收錄 ${entries.length}`, `略過 無解 ${skipped.unsolvable} 未判定 ${skipped.unknown} 無參考解 ${skipped.noPar}`);
   }
   const body = Object.entries(bank)
     .map(([difficulty, entries]) => `  ${difficulty}: [${entries.map(([s, p]) => `[${s},${p}]`).join(',')}],`)
@@ -54,8 +58,8 @@ const verify = async () => {
   for (const [difficulty, entries] of Object.entries(PUZZLE_BANK)) {
     for (const [seed, par] of entries) {
       const tubes = tubesOf(difficulty, seed);
-      const result = solve(tubes, SOLVER);
-      if (result.status !== 'solved' || result.moves.length !== par || !replays(tubes, result.moves)) {
+      const result = proveSolvable(tubes);
+      if (result.status !== 'solved' || result.par !== par || !replays(tubes, result.moves)) {
         failures += 1;
         console.error(`失敗 ${difficulty} seed ${seed}`);
       }

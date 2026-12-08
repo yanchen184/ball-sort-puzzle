@@ -89,7 +89,7 @@ test('LOG-8 pickPuzzle 只會抽題庫裡的題，parOf 對得上', () => {
 
 test('高難度用到 12 色以上，管子都裝滿（原 G1 缺口已修）', () => {
   const tubes = puzzleFromSeed('NIGHTMARE', PUZZLE_BANK.NIGHTMARE[0][0]);
-  expect(new Set(tubes.flat()).size).toBe(16);
+  expect(new Set(tubes.flat()).size).toBe(15);
   expect(tubes.every((tube) => tube.length === 0 || tube.length === 4)).toBe(true);
 });
 

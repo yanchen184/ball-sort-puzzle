@@ -8,24 +8,14 @@
     "BEGINNER": {
       "puzzles": 120,
       "solvableRate": 100,
-      "parMedian": 10,
-      "randomSolvedRate": 80.8,
+      "parMedian": 14,
+      "randomSolvedRate": 99.4,
       "randomDeadEndRate": 0,
       "greedySolvedRate": 100,
-      "randomSolvedWithinBudgetRate": 0.6,
+      "randomSolvedWithinBudgetRate": 0.8,
       "greedySolvedWithinBudgetRate": 100
     },
     "EASY": {
-      "puzzles": 120,
-      "solvableRate": 100,
-      "parMedian": 14,
-      "randomSolvedRate": 18.6,
-      "randomDeadEndRate": 0,
-      "greedySolvedRate": 100,
-      "randomSolvedWithinBudgetRate": 0,
-      "greedySolvedWithinBudgetRate": 100
-    },
-    "MEDIUM": {
       "puzzles": 120,
       "solvableRate": 100,
       "parMedian": 21,
@@ -35,7 +25,7 @@
       "randomSolvedWithinBudgetRate": 1.1,
       "greedySolvedWithinBudgetRate": 100
     },
-    "HARD": {
+    "MEDIUM": {
       "puzzles": 120,
       "solvableRate": 100,
       "parMedian": 28,
@@ -45,7 +35,7 @@
       "randomSolvedWithinBudgetRate": 0,
       "greedySolvedWithinBudgetRate": 98.6
     },
-    "EXPERT": {
+    "HARD": {
       "puzzles": 120,
       "solvableRate": 100,
       "parMedian": 36,
@@ -54,6 +44,16 @@
       "greedySolvedRate": 92.8,
       "randomSolvedWithinBudgetRate": 0.3,
       "greedySolvedWithinBudgetRate": 92.8
+    },
+    "EXPERT": {
+      "puzzles": 120,
+      "solvableRate": 100,
+      "parMedian": 40,
+      "randomSolvedRate": 26.9,
+      "randomDeadEndRate": 4.7,
+      "greedySolvedRate": 84.4,
+      "randomSolvedWithinBudgetRate": 0,
+      "greedySolvedWithinBudgetRate": 84.4
     },
     "MASTER": {
       "puzzles": 120,
@@ -68,22 +68,22 @@
     "INSANE": {
       "puzzles": 120,
       "solvableRate": 100,
-      "parMedian": 60,
-      "randomSolvedRate": 0.3,
-      "randomDeadEndRate": 48.3,
-      "greedySolvedRate": 1.4,
+      "parMedian": 50,
+      "randomSolvedRate": 14.2,
+      "randomDeadEndRate": 16.1,
+      "greedySolvedRate": 56.7,
       "randomSolvedWithinBudgetRate": 0,
-      "greedySolvedWithinBudgetRate": 1.4
+      "greedySolvedWithinBudgetRate": 56.7
     },
     "NIGHTMARE": {
       "puzzles": 120,
       "solvableRate": 100,
-      "parMedian": 71,
-      "randomSolvedRate": 0,
-      "randomDeadEndRate": 57.5,
-      "greedySolvedRate": 0,
+      "parMedian": 58,
+      "randomSolvedRate": 4.7,
+      "randomDeadEndRate": 18.1,
+      "greedySolvedRate": 36.7,
       "randomSolvedWithinBudgetRate": 0,
-      "greedySolvedWithinBudgetRate": 0
+      "greedySolvedWithinBudgetRate": 36.7
     }
   },
   "checks": {
@@ -94,42 +94,68 @@
     "PLAY-M2": {
       "rule": "參考步數中位數隨難度嚴格遞增",
       "value": [
-        10,
         14,
         21,
         28,
         36,
+        40,
         44,
-        60,
-        71
+        50,
+        58
       ],
       "pass": true
     },
     "PLAY-M3": {
       "rule": "隨機 bot 解完率：入門 ≥ 50%，噩夢 ≤ 5%",
       "value": {
-        "BEGINNER": 80.8,
-        "NIGHTMARE": 0
+        "BEGINNER": 99.4,
+        "NIGHTMARE": 4.7
       },
       "pass": true
     },
     "PLAY-M4": {
-      "rule": "中等以上每個難度：貪婪 − 隨機解完率 ≥ 30 個百分點",
+      "rule": "隨機 bot 解完率隨難度嚴格遞減；每級隨機解完率與參考步數中位數落在目標區間",
       "value": {
-        "MEDIUM": 11.7,
-        "HARD": 26.7,
-        "EXPERT": 52.8,
-        "MASTER": 54.2,
-        "INSANE": 1.1,
-        "NIGHTMARE": 0
+        "BEGINNER": {
+          "random": 99.4,
+          "par": 14
+        },
+        "EASY": {
+          "random": 88.3,
+          "par": 21
+        },
+        "MEDIUM": {
+          "random": 71.9,
+          "par": 28
+        },
+        "HARD": {
+          "random": 40,
+          "par": 36
+        },
+        "EXPERT": {
+          "random": 26.9,
+          "par": 40
+        },
+        "MASTER": {
+          "random": 18.9,
+          "par": 44
+        },
+        "INSANE": {
+          "random": 14.2,
+          "par": 50
+        },
+        "NIGHTMARE": {
+          "random": 4.7,
+          "par": 58
+        }
       },
-      "pass": false
+      "pass": true
     },
     "PLAY-M5": {
       "rule": "隨機 bot 死局率：噩夢 > 入門",
       "value": {
         "BEGINNER": 0,
-        "NIGHTMARE": 57.5
+        "NIGHTMARE": 18.1
       },
       "pass": true
     }

@@ -60,7 +60,7 @@ test('PLAY-22 桌面 1280px 各難度維持兩行，換難度來回不改變行�
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto(HOME);
   await page.locator('.tube').first().waitFor();
-  const expected = { BEGINNER: [4, 3], HARD: [6, 5], NIGHTMARE: [9, 9] };
+  const expected = { BEGINNER: [4, 3], HARD: [7, 6], NIGHTMARE: [9, 9] };
   for (const level of ['BEGINNER', 'HARD', 'NIGHTMARE', 'HARD', 'BEGINNER']) {
     await page.getByTestId('difficulty').selectOption(level);
     await expect.poll(() => rowSizes(page)).toEqual(expected[level]);
