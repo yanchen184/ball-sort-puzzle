@@ -1,5 +1,5 @@
 {
-  "run": "mxeetcn1",
+  "run": "mxfpn28x",
   "lobby": "http://localhost:8849",
   "api": "http://localhost:8843",
   "checks": {
@@ -8,7 +8,7 @@
       "playerName": "阿明"
     },
     "reloadKeepsPuzzle": {
-      "puzzleId": "69246e27-6e31-4621-9384-6709a521e3ed",
+      "puzzleId": "ccd7476e-0434-4a70-bdc6-be331e3f9c3d",
       "moveCount": 1,
       "same": true
     },
@@ -26,7 +26,7 @@
         }
       },
       "nameFromRequestIgnored": {
-        "id": "141ec009-16a8-4d6d-8f0f-891171ffaac5",
+        "id": "32b812bd-4980-4649-a61e-7377aa7f4a25",
         "name": "小美"
       },
       "ownerPuzzleUnchanged": true
@@ -45,18 +45,18 @@
       }
     },
     "fullGame": {
-      "clickedMoves": 9,
+      "clickedMoves": 12,
       "result": {
-        "moves": 9,
-        "seconds": 4
+        "moves": 12,
+        "seconds": 3
       },
       "stats": {
         "played": 1,
         "solved": 1,
         "best": {
           "BEGINNER": {
-            "moves": 9,
-            "time": 4
+            "moves": 12,
+            "time": 3
           }
         }
       },
@@ -73,12 +73,12 @@
         "solved": 1,
         "best": {
           "BEGINNER": {
-            "moves": 9,
-            "time": 4
+            "moves": 12,
+            "time": 3
           }
         }
       },
-      "newPuzzleId": "21532513-bde9-4ee2-878f-a82e7917e6a6"
+      "newPuzzleId": "7b4cb92e-219d-4ac2-9ceb-f08e13d4a508"
     },
     "badTickets": {
       "missing": {
@@ -151,8 +151,8 @@
       }
     },
     "relogin": {
-      "stats": "戰績：2 局 完成 1 局｜入門最佳：9 步／0:04",
-      "puzzleId": "21532513-bde9-4ee2-878f-a82e7917e6a6"
+      "stats": "戰績：2 局 完成 1 局｜入門最佳：12 步／0:03",
+      "puzzleId": "7b4cb92e-219d-4ac2-9ceb-f08e13d4a508"
     },
     "mobile": {
       "viewport": "390x844",

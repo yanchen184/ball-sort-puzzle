@@ -217,7 +217,7 @@ const LobbyPuzzle = () => {
           <div className="ball-sort-game lobby-board" data-testid="lobby-board" data-puzzle-status={puzzle?.status ?? 'none'} data-puzzle-id={puzzle?.id ?? ''}>
             <div className="lobby-account">
               <label className="lobby-player">
-                <span className="sr-only">玩家名稱</span>
+                <span className="lobby-player-label">大廳暱稱</span>
                 <input data-testid="lobby-player-name" value={data.player.name} readOnly aria-readonly="true" aria-label="玩家名稱（來自大廳）" />
               </label>
               <p className="lobby-stats" data-testid="lobby-stats">
