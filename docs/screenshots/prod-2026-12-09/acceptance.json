@@ -1,0 +1,96 @@
+{
+  "run": "mxfq0x2o",
+  "entry": "card",
+  "account": "ballsort-prod-mxfq0x2o@example.test",
+  "at": "2026-12-09T06:02:34.586Z",
+  "results": [
+    {
+      "label": "desktop-1440",
+      "entry": "card",
+      "account": "ballsort-prod-mxfq0x2o@example.test",
+      "name": "倒球驗收",
+      "steps": {
+        "lobbySignIn": {
+          "ok": true,
+          "registered": true,
+          "lobbyUser": "倒球驗收"
+        },
+        "openGame": {
+          "ok": true,
+          "url": "https://ballsort.yanchen.app/"
+        },
+        "identity": {
+          "ok": true,
+          "playerName": "倒球驗收",
+          "stats": "戰績：0 局 完成 0 局｜簡單最佳：尚無紀錄"
+        },
+        "fullRound": {
+          "ok": true,
+          "puzzleId": "e5cec509-bbd0-4d34-96f7-11d189f17835",
+          "moves": 14,
+          "result": "完成！14 步、0:04",
+          "stats": "戰績：1 局 完成 1 局｜入門最佳：14 步／0:04",
+          "noHorizontalScroll": true
+        },
+        "logout": {
+          "ok": true,
+          "lobbySession": {
+            "user": null
+          }
+        }
+      },
+      "screenshots": [
+        "docs/screenshots/prod-2026-12-09/desktop-1440-01-lobby-signed-in.png",
+        "docs/screenshots/prod-2026-12-09/desktop-1440-02-game-signed-in.png",
+        "docs/screenshots/prod-2026-12-09/desktop-1440-03-puzzle-started.png",
+        "docs/screenshots/prod-2026-12-09/desktop-1440-04-puzzle-solved.png",
+        "docs/screenshots/prod-2026-12-09/desktop-1440-05-game-signed-out.png",
+        "docs/screenshots/prod-2026-12-09/desktop-1440-06-lobby-signed-out.png"
+      ]
+    },
+    {
+      "label": "mobile-390",
+      "entry": "card",
+      "account": "ballsort-prod-mxfq0x2o@example.test",
+      "name": "倒球驗收",
+      "steps": {
+        "lobbySignIn": {
+          "ok": true,
+          "registered": false,
+          "lobbyUser": "倒球驗收"
+        },
+        "openGame": {
+          "ok": true,
+          "url": "https://ballsort.yanchen.app/"
+        },
+        "identity": {
+          "ok": true,
+          "playerName": "倒球驗收",
+          "stats": "戰績：1 局 完成 1 局｜入門最佳：14 步／0:04"
+        },
+        "fullRound": {
+          "ok": true,
+          "puzzleId": "92d34b9a-5672-4bcb-b755-c94619609084",
+          "moves": 14,
+          "result": "完成！14 步、0:04",
+          "stats": "戰績：3 局 完成 2 局｜入門最佳：14 步／0:04",
+          "noHorizontalScroll": true
+        },
+        "logout": {
+          "ok": true,
+          "lobbySession": {
+            "user": null
+          }
+        }
+      },
+      "screenshots": [
+        "docs/screenshots/prod-2026-12-09/mobile-390-01-lobby-signed-in.png",
+        "docs/screenshots/prod-2026-12-09/mobile-390-02-game-signed-in.png",
+        "docs/screenshots/prod-2026-12-09/mobile-390-03-puzzle-started.png",
+        "docs/screenshots/prod-2026-12-09/mobile-390-04-puzzle-solved.png",
+        "docs/screenshots/prod-2026-12-09/mobile-390-05-game-signed-out.png",
+        "docs/screenshots/prod-2026-12-09/mobile-390-06-lobby-signed-out.png"
+      ]
+    }
+  ]
+}

@@ -63,12 +63,13 @@ async function openGame(page) {
 }
 
 async function pourViaUi(game, { from, to }) {
-  const before = Number((await game.getByTestId('lobby-moves').textContent()).match(/步數 (\d+)/)[1]);
+  await expect(game.getByTestId('lobby-moves')).toHaveText(/^\d+$/);
+  const before = Number(await game.getByTestId('lobby-moves').textContent());
   await game.getByTestId(`lobby-tube-${from}`).click();
   const response = game.waitForResponse((res) => res.url().endsWith('/api/puzzles/current/moves'));
   await game.getByTestId(`lobby-tube-${to}`).click();
   expect((await response).status()).toBe(200);
-  await expect(game.getByTestId('lobby-moves')).toContainText(`步數 ${before + 1}`);
+  await expect(game.getByTestId('lobby-moves')).toHaveText(String(before + 1));
 }
 
 const user = {
@@ -141,6 +142,9 @@ async function runViewport(browser, { label, ...contextOptions }) {
     });
 
     await step('logout', async () => {
+      await expect(game.getByTestId('result-dialog')).toBeVisible();
+      await game.getByTestId('result-next').click();
+      await expect(game.getByTestId('result-dialog')).toHaveCount(0);
       await game.getByTestId('lobby-logout-button').click();
       await expect(game.getByTestId('lobby-puzzle')).toHaveAttribute('data-status', 'signed-out');
       result.screenshots.push(await shot(game, `${label}-05-game-signed-out`));

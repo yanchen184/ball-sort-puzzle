@@ -123,3 +123,4 @@
 | PROD-3 | 從 `https://game.yanchen.app` 以既有帳號進入倒球，開局 → 解完 → 戰績更新（round-trip） | ✅ 2026-12-08 既有帳號登入大廳，點倒球卡片進入；桌機 1440 與手機 390 各解完一局入門（11 步 = 參考步數），完成局數 0→1→2，重新整理後仍為 2，無橫向捲動。截圖與結果：`docs/screenshots/prod-2026-12-08/`（帳號名稱已遮蔽） |
 | PROD-4 | PLAY-M4 難度梯度合併部署 | ✅ PR #11 checks 全綠後合併 main，deploy run 48021200621 成功；`https://ballsort.yanchen.app/version.txt` = `08594b0`（main） |
 | PROD-5 | 從 `https://game.yanchen.app` 以既有帳號在正式站各解完一局中等與噩夢，盤面符合新難度表、戰績更新（round-trip） | ✅ 2026-12-08 桌機 1440：中等 11 管／8 色／3 空管，28 步解完（參考 28）；噩夢 18 管／15 色／3 空管，57 步解完（參考 57）；完成局數 2→3→4，重新整理後仍為 4，無橫向捲動。截圖與結果：`docs/screenshots/prod-2026-12-08-difficulty/`（帳號名稱已遮蔽） |
+| PROD-6 | 0 步接續、計時、大廳暱稱標籤（PR #17）部署後驗證 | ✅ 2026-12-09 本機 `npm run deploy` 部署 PR #17 合併 commit，`version.txt` = `e4866ae`；`ENTRY=card node tests/prod/acceptance.mjs` 從大廳卡片進入，桌機 1440 與手機 390 各解完一局入門（14 步），完成局數 0→1→2，無橫向捲動，登出後大廳 session 為空；本機模式開局 3.5 秒未走步時間 0:00，重新整理不出現接續對話框且題目相同。截圖：`docs/screenshots/prod-2026-12-09/` |
