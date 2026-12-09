@@ -73,9 +73,9 @@ test.describe('320px 手機觸控', () => {
   test('PLAY-23 噩夢難度完成後遮罩蓋滿整個畫面，結算對話框在畫面內，按新題目開新局', async ({ page }) => {
     await seedSave(page, nightmareNearWin());
     await page.goto(HOME);
-    await page.getByTestId('resume-yes').tap();
     const tubes = page.locator('.tube');
     await expect(tubes).toHaveCount(17);
+    await expect(page.getByTestId('resume-dialog')).toHaveCount(0);
     await tubes.nth(16).tap();
     await tubes.nth(0).tap();
     const win = page.getByTestId('result-dialog');
@@ -99,9 +99,9 @@ test.describe('375px 手機觸控', () => {
   test('PLAY-20 噩夢難度接續後提示、復原再完成，結算在畫面內且首次完成顯示新紀錄', async ({ page }) => {
     await seedSave(page, nightmareNearWin());
     await page.goto(HOME);
-    await page.getByTestId('resume-yes').tap();
     const tubes = page.locator('.tube');
     await expect(tubes).toHaveCount(17);
+    await expect(page.getByTestId('resume-dialog')).toHaveCount(0);
     await expect(page.getByTestId('difficulty')).toHaveValue('NIGHTMARE');
 
     await tubes.nth(0).tap();

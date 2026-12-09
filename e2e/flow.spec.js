@@ -106,7 +106,7 @@ test('FLOW-1 新玩家：換主題、換難度、提示走一步、復原、取�
   await expect(page.getByRole('button', { name: '復原一步' })).toBeDisabled();
 });
 
-test('FLOW-2 接續入門殘局走完三步：結算對話框在畫面內、顯示新紀錄，按新題目後顯示最佳成績', async ({ page, hasTouch }) => {
+test('FLOW-2 0 步入門殘局直接回到盤面、走完三步：結算對話框在畫面內、顯示新紀錄，按新題目後顯示最佳成績', async ({ page, hasTouch }) => {
   await seedOnce(page, {
     tubes: [[A], [A], [A], [A], [B, B, B, B], [C, C, C, C], []],
     moveCount: 0,
@@ -116,9 +116,9 @@ test('FLOW-2 接續入門殘局走完三步：結算對話框在畫面內、顯�
     par: 3,
   });
   await page.goto(HOME);
-  await press(page.getByTestId('resume-yes'), hasTouch);
   const tubes = page.locator('.tube');
   await expect(tubes).toHaveCount(7);
+  await expect(page.getByTestId('resume-dialog')).toHaveCount(0);
   await expect(page.getByTestId('difficulty')).toHaveValue('BEGINNER');
 
   for (const from of [1, 2, 3]) {

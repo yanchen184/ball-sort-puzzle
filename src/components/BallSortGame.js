@@ -106,18 +106,21 @@ const BallSortGame = () => {
       setGameTime(savedGame.gameTime || 0);
       setSeed(savedGame.seed);
       setPar(savedGame.par ?? (savedGame.seed === undefined ? null : parOf(savedGame.difficulty, savedGame.seed)));
-      setResumeOffer(true);
+      if (savedGame.moveCount > 0) setResumeOffer(true);
+      else setIsGameActive(true);
       return;
     }
 
     startNewGame(DEFAULT_DIFFICULTY);
   }, [startNewGame]);
 
+  const clockStarted = moveCount > 0 || gameTime > 0;
+
   useEffect(() => {
-    if (!isGameActive || gameWon) return undefined;
+    if (!isGameActive || gameWon || !clockStarted) return undefined;
     const timer = setInterval(() => setGameTime((t) => t + 1), 1000);
     return () => clearInterval(timer);
-  }, [isGameActive, gameWon]);
+  }, [isGameActive, gameWon, clockStarted]);
 
   useEffect(() => {
     if (tubes.length > 0 && isGameActive) {

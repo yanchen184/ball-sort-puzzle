@@ -49,6 +49,17 @@
   border-bottom: 1px solid var(--border);
 }
 
+.lobby-player {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.lobby-player-label {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .lobby-player input {
   width: 9em;
   height: 44px;
@@ -84,7 +95,8 @@
 }
 
 .lobby-empty {
-  margin: 48px 0 32px;
+  margin: 64px 0 48px;
+  font-size: 1.375rem;
   color: var(--text-secondary);
   text-align: center;
 }
@@ -131,6 +143,20 @@
 
   .lobby-player input {
     width: 100%;
+  }
+
+  .lobby-player-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .lobby-empty {
+    margin: 40px 0 32px;
+    font-size: 1.125rem;
   }
 
   .lobby-stats {

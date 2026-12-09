@@ -1,4 +1,4 @@
-import { StrictMode } from 'react';
+import { StrictMode, act } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import BallSortGame from '../components/BallSortGame';
 import ThemeToggle from '../components/ThemeToggle';
@@ -23,7 +23,7 @@ const resume = (overrides = {}, accept = true) => {
     tubes: NEAR_WIN, moveCount: 0, difficulty: 'EASY', moves: [], gameTime: 0, ...overrides,
   }));
   const view = render(<BallSortGame />);
-  if (accept) fireEvent.click(screen.getByTestId('resume-yes'));
+  if (accept && screen.queryByTestId('resume-yes')) fireEvent.click(screen.getByTestId('resume-yes'));
   return view;
 };
 
@@ -119,7 +119,7 @@ test('PLAY-7 接續對話框顯示存檔內容，按繼續後沿用步數與盤�
 });
 
 test('PLAY-7b 接續對話框開著時不能點管', () => {
-  resume({}, false);
+  resume({ moveCount: 3 }, false);
   fireEvent.click(tube(0));
   expect(document.querySelector('.tube.selected')).toBeNull();
 });
@@ -269,4 +269,23 @@ test.each([
   [4, 0, null],
 ])('PLAY-26 星等：%i 步、參考 %s → %s', (moveCount, par, expected) => {
   expect(starsFor(moveCount, par)).toBe(expected);
+});
+
+test('PLAY-27 沒走步就重新整理，不詢問接續，直接回到同一題', () => {
+  const { unmount } = render(<BallSortGame />);
+  const opening = saved().tubes;
+  unmount();
+  render(<BallSortGame />);
+  expect(screen.queryByTestId('resume-dialog')).toBeNull();
+  expect(saved().tubes).toEqual(opening);
+  expect(moves()).toHaveTextContent('0');
+});
+
+test('PLAY-28 走第一步之前不計時，走第一步後開始計時', () => {
+  resume({ tubes: [[R, R, G], [], [G, G, G], [R, R]] });
+  act(() => { jest.advanceTimersByTime(5000); });
+  expect(screen.getByTestId('stat-time')).toHaveTextContent('0:00');
+  moveBall(0, 1);
+  act(() => { jest.advanceTimersByTime(3000); });
+  expect(screen.getByTestId('stat-time')).toHaveTextContent('0:03');
 });
