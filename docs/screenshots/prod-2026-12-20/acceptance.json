@@ -1,0 +1,556 @@
+{
+  "entry": "card",
+  "deployedCommit": "8794c17cb3fc2902d6216379e41105ebed3d4f97",
+  "at": "2026-12-20T14:17:52.823Z",
+  "results": [
+    {
+      "browser": "chromium",
+      "label": "desktop-1440",
+      "entry": "card",
+      "steps": {
+        "lobbySignIn": {
+          "ok": true,
+          "screenshot": "docs/screenshots/prod-2026-12-20/chromium/desktop-1440-01-lobby-signed-in.png"
+        },
+        "openGame": {
+          "ok": true,
+          "url": "https://ballsort.yanchen.app/",
+          "notBlank": true
+        },
+        "identity": {
+          "ok": true,
+          "nameMatchesLobby": true,
+          "readOnly": true,
+          "screenshot": "docs/screenshots/prod-2026-12-20/chromium/desktop-1440-02-game-signed-in.png"
+        },
+        "lobbyLevels": {
+          "ok": true,
+          "levels": [
+            {
+              "level": "BEGINNER",
+              "moves": 15,
+              "par": 15,
+              "resultMoves": 15,
+              "solvedBefore": 24,
+              "solvedAfter": 25,
+              "noHorizontalScroll": true,
+              "screenshots": [
+                "docs/screenshots/prod-2026-12-20/chromium/desktop-1440-lobby-1-BEGINNER-playing.png",
+                "docs/screenshots/prod-2026-12-20/chromium/desktop-1440-lobby-1-BEGINNER-result.png"
+              ]
+            },
+            {
+              "level": "EASY",
+              "moves": 22,
+              "par": 22,
+              "resultMoves": 22,
+              "solvedBefore": 25,
+              "solvedAfter": 26,
+              "noHorizontalScroll": true,
+              "screenshots": [
+                "docs/screenshots/prod-2026-12-20/chromium/desktop-1440-lobby-2-EASY-playing.png",
+                "docs/screenshots/prod-2026-12-20/chromium/desktop-1440-lobby-2-EASY-result.png"
+              ]
+            },
+            {
+              "level": "MEDIUM",
+              "moves": 28,
+              "par": 28,
+              "resultMoves": 28,
+              "solvedBefore": 26,
+              "solvedAfter": 27,
+              "noHorizontalScroll": true,
+              "screenshots": [
+                "docs/screenshots/prod-2026-12-20/chromium/desktop-1440-lobby-3-MEDIUM-playing.png",
+                "docs/screenshots/prod-2026-12-20/chromium/desktop-1440-lobby-3-MEDIUM-result.png"
+              ]
+            }
+          ]
+        },
+        "localLevel": {
+          "ok": true,
+          "level": "BEGINNER",
+          "moves": 13,
+          "resultMoves": 13,
+          "noHorizontalScroll": true,
+          "screenshots": [
+            "docs/screenshots/prod-2026-12-20/chromium/desktop-1440-local-playing.png",
+            "docs/screenshots/prod-2026-12-20/chromium/desktop-1440-local-result.png"
+          ]
+        },
+        "logout": {
+          "ok": true,
+          "lobbySignedOut": true,
+          "screenshots": [
+            "docs/screenshots/prod-2026-12-20/chromium/desktop-1440-05-game-signed-out.png",
+            "docs/screenshots/prod-2026-12-20/chromium/desktop-1440-06-lobby-signed-out.png"
+          ]
+        }
+      },
+      "consoleErrors": [],
+      "failedRequests": [],
+      "abortedByNavigation": 16
+    },
+    {
+      "browser": "chromium",
+      "label": "mobile-390",
+      "entry": "card",
+      "steps": {
+        "lobbySignIn": {
+          "ok": true,
+          "screenshot": "docs/screenshots/prod-2026-12-20/chromium/mobile-390-01-lobby-signed-in.png"
+        },
+        "openGame": {
+          "ok": true,
+          "url": "https://ballsort.yanchen.app/",
+          "notBlank": true
+        },
+        "identity": {
+          "ok": true,
+          "nameMatchesLobby": true,
+          "readOnly": true,
+          "screenshot": "docs/screenshots/prod-2026-12-20/chromium/mobile-390-02-game-signed-in.png"
+        },
+        "lobbyLevels": {
+          "ok": true,
+          "levels": [
+            {
+              "level": "BEGINNER",
+              "moves": 13,
+              "par": 13,
+              "resultMoves": 13,
+              "solvedBefore": 27,
+              "solvedAfter": 28,
+              "noHorizontalScroll": true,
+              "screenshots": [
+                "docs/screenshots/prod-2026-12-20/chromium/mobile-390-lobby-1-BEGINNER-playing.png",
+                "docs/screenshots/prod-2026-12-20/chromium/mobile-390-lobby-1-BEGINNER-result.png"
+              ]
+            },
+            {
+              "level": "EASY",
+              "moves": 24,
+              "par": 24,
+              "resultMoves": 24,
+              "solvedBefore": 28,
+              "solvedAfter": 29,
+              "noHorizontalScroll": true,
+              "screenshots": [
+                "docs/screenshots/prod-2026-12-20/chromium/mobile-390-lobby-2-EASY-playing.png",
+                "docs/screenshots/prod-2026-12-20/chromium/mobile-390-lobby-2-EASY-result.png"
+              ]
+            },
+            {
+              "level": "MEDIUM",
+              "moves": 25,
+              "par": 25,
+              "resultMoves": 25,
+              "solvedBefore": 29,
+              "solvedAfter": 30,
+              "noHorizontalScroll": true,
+              "screenshots": [
+                "docs/screenshots/prod-2026-12-20/chromium/mobile-390-lobby-3-MEDIUM-playing.png",
+                "docs/screenshots/prod-2026-12-20/chromium/mobile-390-lobby-3-MEDIUM-result.png"
+              ]
+            }
+          ]
+        },
+        "localLevel": {
+          "ok": true,
+          "level": "BEGINNER",
+          "moves": 16,
+          "resultMoves": 16,
+          "noHorizontalScroll": true,
+          "screenshots": [
+            "docs/screenshots/prod-2026-12-20/chromium/mobile-390-local-playing.png",
+            "docs/screenshots/prod-2026-12-20/chromium/mobile-390-local-result.png"
+          ]
+        },
+        "logout": {
+          "ok": true,
+          "lobbySignedOut": true,
+          "screenshots": [
+            "docs/screenshots/prod-2026-12-20/chromium/mobile-390-05-game-signed-out.png",
+            "docs/screenshots/prod-2026-12-20/chromium/mobile-390-06-lobby-signed-out.png"
+          ]
+        }
+      },
+      "consoleErrors": [],
+      "failedRequests": [],
+      "abortedByNavigation": 9
+    },
+    {
+      "browser": "firefox",
+      "label": "desktop-1440",
+      "entry": "card",
+      "steps": {
+        "lobbySignIn": {
+          "ok": true,
+          "screenshot": "docs/screenshots/prod-2026-12-20/firefox/desktop-1440-01-lobby-signed-in.png"
+        },
+        "openGame": {
+          "ok": true,
+          "url": "https://ballsort.yanchen.app/",
+          "notBlank": true
+        },
+        "identity": {
+          "ok": true,
+          "nameMatchesLobby": true,
+          "readOnly": true,
+          "screenshot": "docs/screenshots/prod-2026-12-20/firefox/desktop-1440-02-game-signed-in.png"
+        },
+        "lobbyLevels": {
+          "ok": true,
+          "levels": [
+            {
+              "level": "BEGINNER",
+              "moves": 15,
+              "par": 15,
+              "resultMoves": 15,
+              "solvedBefore": 30,
+              "solvedAfter": 31,
+              "noHorizontalScroll": true,
+              "screenshots": [
+                "docs/screenshots/prod-2026-12-20/firefox/desktop-1440-lobby-1-BEGINNER-playing.png",
+                "docs/screenshots/prod-2026-12-20/firefox/desktop-1440-lobby-1-BEGINNER-result.png"
+              ]
+            },
+            {
+              "level": "EASY",
+              "moves": 20,
+              "par": 20,
+              "resultMoves": 20,
+              "solvedBefore": 31,
+              "solvedAfter": 32,
+              "noHorizontalScroll": true,
+              "screenshots": [
+                "docs/screenshots/prod-2026-12-20/firefox/desktop-1440-lobby-2-EASY-playing.png",
+                "docs/screenshots/prod-2026-12-20/firefox/desktop-1440-lobby-2-EASY-result.png"
+              ]
+            },
+            {
+              "level": "MEDIUM",
+              "moves": 29,
+              "par": 29,
+              "resultMoves": 29,
+              "solvedBefore": 32,
+              "solvedAfter": 33,
+              "noHorizontalScroll": true,
+              "screenshots": [
+                "docs/screenshots/prod-2026-12-20/firefox/desktop-1440-lobby-3-MEDIUM-playing.png",
+                "docs/screenshots/prod-2026-12-20/firefox/desktop-1440-lobby-3-MEDIUM-result.png"
+              ]
+            }
+          ]
+        },
+        "localLevel": {
+          "ok": true,
+          "level": "BEGINNER",
+          "moves": 16,
+          "resultMoves": 16,
+          "noHorizontalScroll": true,
+          "screenshots": [
+            "docs/screenshots/prod-2026-12-20/firefox/desktop-1440-local-playing.png",
+            "docs/screenshots/prod-2026-12-20/firefox/desktop-1440-local-result.png"
+          ]
+        },
+        "logout": {
+          "ok": true,
+          "lobbySignedOut": true,
+          "screenshots": [
+            "docs/screenshots/prod-2026-12-20/firefox/desktop-1440-05-game-signed-out.png",
+            "docs/screenshots/prod-2026-12-20/firefox/desktop-1440-06-lobby-signed-out.png"
+          ]
+        }
+      },
+      "consoleErrors": [
+        "https://game.yanchen.app/ [JavaScript Error: \"Image corrupt or truncated.\" {file: \"https://game.yanchen.app/assets/memory.webp\" line: 0}]",
+        "https://game.yanchen.app/ [JavaScript Error: \"Image corrupt or truncated.\" {file: \"https://game.yanchen.app/assets/memory.webp\" line: 0}]",
+        "https://game.yanchen.app/ [JavaScript Error: \"Image corrupt or truncated.\" {file: \"https://game.yanchen.app/assets/reversi.webp\" line: 0}]",
+        "https://game.yanchen.app/ [JavaScript Error: \"Image corrupt or truncated.\" {file: \"https://game.yanchen.app/assets/j7.webp\" line: 0}]",
+        "https://game.yanchen.app/ [JavaScript Error: \"Image corrupt or truncated.\" {file: \"https://game.yanchen.app/assets/j7.webp\" line: 0}]",
+        "https://game.yanchen.app/ [JavaScript Error: \"Image corrupt or truncated.\" {file: \"https://game.yanchen.app/assets/love-letter.webp\" line: 0}]",
+        "https://game.yanchen.app/ [JavaScript Error: \"Image corrupt or truncated.\" {file: \"https://game.yanchen.app/assets/love-letter.webp\" line: 0}]",
+        "https://game.yanchen.app/ [JavaScript Error: \"Image corrupt or truncated.\" {file: \"https://game.yanchen.app/assets/spire.webp\" line: 0}]",
+        "https://game.yanchen.app/ [JavaScript Error: \"Image corrupt or truncated.\" {file: \"https://game.yanchen.app/assets/sea-salt-paper.webp\" line: 0}]",
+        "https://game.yanchen.app/ [JavaScript Error: \"Image corrupt or truncated.\" {file: \"https://game.yanchen.app/assets/sea-salt-paper.webp\" line: 0}]",
+        "https://game.yanchen.app/ [JavaScript Error: \"Image corrupt or truncated.\" {file: \"https://game.yanchen.app/assets/auto-chess.webp\" line: 0}]",
+        "https://game.yanchen.app/ [JavaScript Error: \"Image corrupt or truncated.\" {file: \"https://game.yanchen.app/assets/auto-chess.webp\" line: 0}]",
+        "https://game.yanchen.app/ [JavaScript Error: \"Image corrupt or truncated.\" {file: \"https://game.yanchen.app/assets/chess.webp\" line: 0}]",
+        "https://game.yanchen.app/ [JavaScript Error: \"Image corrupt or truncated.\" {file: \"https://game.yanchen.app/assets/chess.webp\" line: 0}]",
+        "https://game.yanchen.app/ [JavaScript Error: \"Image corrupt or truncated.\" {file: \"https://game.yanchen.app/assets/cheaty-mages.webp\" line: 0}]",
+        "https://game.yanchen.app/ [JavaScript Error: \"Image corrupt or truncated.\" {file: \"https://game.yanchen.app/assets/cheaty-mages.webp\" line: 0}]",
+        "https://game.yanchen.app/ [JavaScript Error: \"Image corrupt or truncated.\" {file: \"https://game.yanchen.app/assets/taipei-bike.webp\" line: 0}]",
+        "https://game.yanchen.app/ [JavaScript Error: \"Image corrupt or truncated.\" {file: \"https://game.yanchen.app/assets/taipei-bike.webp\" line: 0}]",
+        "https://game.yanchen.app/ [JavaScript Error: \"Image corrupt or truncated.\" {file: \"https://game.yanchen.app/assets/vale.webp\" line: 0}]",
+        "https://game.yanchen.app/ [JavaScript Error: \"Image corrupt or truncated.\" {file: \"https://game.yanchen.app/assets/vale.webp\" line: 0}]"
+      ],
+      "failedRequests": [],
+      "abortedByNavigation": 11
+    },
+    {
+      "browser": "firefox",
+      "label": "mobile-390",
+      "entry": "card",
+      "steps": {
+        "lobbySignIn": {
+          "ok": true,
+          "screenshot": "docs/screenshots/prod-2026-12-20/firefox/mobile-390-01-lobby-signed-in.png"
+        },
+        "openGame": {
+          "ok": true,
+          "url": "https://ballsort.yanchen.app/",
+          "notBlank": true
+        },
+        "identity": {
+          "ok": true,
+          "nameMatchesLobby": true,
+          "readOnly": true,
+          "screenshot": "docs/screenshots/prod-2026-12-20/firefox/mobile-390-02-game-signed-in.png"
+        },
+        "lobbyLevels": {
+          "ok": true,
+          "levels": [
+            {
+              "level": "BEGINNER",
+              "moves": 14,
+              "par": 14,
+              "resultMoves": 14,
+              "solvedBefore": 33,
+              "solvedAfter": 34,
+              "noHorizontalScroll": true,
+              "screenshots": [
+                "docs/screenshots/prod-2026-12-20/firefox/mobile-390-lobby-1-BEGINNER-playing.png",
+                "docs/screenshots/prod-2026-12-20/firefox/mobile-390-lobby-1-BEGINNER-result.png"
+              ]
+            },
+            {
+              "level": "EASY",
+              "moves": 17,
+              "par": 17,
+              "resultMoves": 17,
+              "solvedBefore": 34,
+              "solvedAfter": 35,
+              "noHorizontalScroll": true,
+              "screenshots": [
+                "docs/screenshots/prod-2026-12-20/firefox/mobile-390-lobby-2-EASY-playing.png",
+                "docs/screenshots/prod-2026-12-20/firefox/mobile-390-lobby-2-EASY-result.png"
+              ]
+            },
+            {
+              "level": "MEDIUM",
+              "moves": 26,
+              "par": 26,
+              "resultMoves": 26,
+              "solvedBefore": 35,
+              "solvedAfter": 36,
+              "noHorizontalScroll": true,
+              "screenshots": [
+                "docs/screenshots/prod-2026-12-20/firefox/mobile-390-lobby-3-MEDIUM-playing.png",
+                "docs/screenshots/prod-2026-12-20/firefox/mobile-390-lobby-3-MEDIUM-result.png"
+              ]
+            }
+          ]
+        },
+        "localLevel": {
+          "ok": true,
+          "level": "BEGINNER",
+          "moves": 12,
+          "resultMoves": 12,
+          "noHorizontalScroll": true,
+          "screenshots": [
+            "docs/screenshots/prod-2026-12-20/firefox/mobile-390-local-playing.png",
+            "docs/screenshots/prod-2026-12-20/firefox/mobile-390-local-result.png"
+          ]
+        },
+        "logout": {
+          "ok": true,
+          "lobbySignedOut": true,
+          "screenshots": [
+            "docs/screenshots/prod-2026-12-20/firefox/mobile-390-05-game-signed-out.png",
+            "docs/screenshots/prod-2026-12-20/firefox/mobile-390-06-lobby-signed-out.png"
+          ]
+        }
+      },
+      "consoleErrors": [],
+      "failedRequests": [],
+      "abortedByNavigation": 4
+    },
+    {
+      "browser": "webkit",
+      "label": "desktop-1440",
+      "entry": "card",
+      "steps": {
+        "lobbySignIn": {
+          "ok": true,
+          "screenshot": "docs/screenshots/prod-2026-12-20/webkit/desktop-1440-01-lobby-signed-in.png"
+        },
+        "openGame": {
+          "ok": true,
+          "url": "https://ballsort.yanchen.app/",
+          "notBlank": true
+        },
+        "identity": {
+          "ok": true,
+          "nameMatchesLobby": true,
+          "readOnly": true,
+          "screenshot": "docs/screenshots/prod-2026-12-20/webkit/desktop-1440-02-game-signed-in.png"
+        },
+        "lobbyLevels": {
+          "ok": true,
+          "levels": [
+            {
+              "level": "BEGINNER",
+              "moves": 13,
+              "par": 13,
+              "resultMoves": 13,
+              "solvedBefore": 36,
+              "solvedAfter": 37,
+              "noHorizontalScroll": true,
+              "screenshots": [
+                "docs/screenshots/prod-2026-12-20/webkit/desktop-1440-lobby-1-BEGINNER-playing.png",
+                "docs/screenshots/prod-2026-12-20/webkit/desktop-1440-lobby-1-BEGINNER-result.png"
+              ]
+            },
+            {
+              "level": "EASY",
+              "moves": 17,
+              "par": 17,
+              "resultMoves": 17,
+              "solvedBefore": 37,
+              "solvedAfter": 38,
+              "noHorizontalScroll": true,
+              "screenshots": [
+                "docs/screenshots/prod-2026-12-20/webkit/desktop-1440-lobby-2-EASY-playing.png",
+                "docs/screenshots/prod-2026-12-20/webkit/desktop-1440-lobby-2-EASY-result.png"
+              ]
+            },
+            {
+              "level": "MEDIUM",
+              "moves": 28,
+              "par": 28,
+              "resultMoves": 28,
+              "solvedBefore": 38,
+              "solvedAfter": 39,
+              "noHorizontalScroll": true,
+              "screenshots": [
+                "docs/screenshots/prod-2026-12-20/webkit/desktop-1440-lobby-3-MEDIUM-playing.png",
+                "docs/screenshots/prod-2026-12-20/webkit/desktop-1440-lobby-3-MEDIUM-result.png"
+              ]
+            }
+          ]
+        },
+        "localLevel": {
+          "ok": true,
+          "level": "BEGINNER",
+          "moves": 11,
+          "resultMoves": 11,
+          "noHorizontalScroll": true,
+          "screenshots": [
+            "docs/screenshots/prod-2026-12-20/webkit/desktop-1440-local-playing.png",
+            "docs/screenshots/prod-2026-12-20/webkit/desktop-1440-local-result.png"
+          ]
+        },
+        "logout": {
+          "ok": true,
+          "lobbySignedOut": true,
+          "screenshots": [
+            "docs/screenshots/prod-2026-12-20/webkit/desktop-1440-05-game-signed-out.png",
+            "docs/screenshots/prod-2026-12-20/webkit/desktop-1440-06-lobby-signed-out.png"
+          ]
+        }
+      },
+      "consoleErrors": [],
+      "failedRequests": [],
+      "abortedByNavigation": 18
+    },
+    {
+      "browser": "webkit",
+      "label": "mobile-390",
+      "entry": "card",
+      "steps": {
+        "lobbySignIn": {
+          "ok": true,
+          "screenshot": "docs/screenshots/prod-2026-12-20/webkit/mobile-390-01-lobby-signed-in.png"
+        },
+        "openGame": {
+          "ok": true,
+          "url": "https://ballsort.yanchen.app/",
+          "notBlank": true
+        },
+        "identity": {
+          "ok": true,
+          "nameMatchesLobby": true,
+          "readOnly": true,
+          "screenshot": "docs/screenshots/prod-2026-12-20/webkit/mobile-390-02-game-signed-in.png"
+        },
+        "lobbyLevels": {
+          "ok": true,
+          "levels": [
+            {
+              "level": "BEGINNER",
+              "moves": 13,
+              "par": 13,
+              "resultMoves": 13,
+              "solvedBefore": 39,
+              "solvedAfter": 40,
+              "noHorizontalScroll": true,
+              "screenshots": [
+                "docs/screenshots/prod-2026-12-20/webkit/mobile-390-lobby-1-BEGINNER-playing.png",
+                "docs/screenshots/prod-2026-12-20/webkit/mobile-390-lobby-1-BEGINNER-result.png"
+              ]
+            },
+            {
+              "level": "EASY",
+              "moves": 19,
+              "par": 19,
+              "resultMoves": 19,
+              "solvedBefore": 40,
+              "solvedAfter": 41,
+              "noHorizontalScroll": true,
+              "screenshots": [
+                "docs/screenshots/prod-2026-12-20/webkit/mobile-390-lobby-2-EASY-playing.png",
+                "docs/screenshots/prod-2026-12-20/webkit/mobile-390-lobby-2-EASY-result.png"
+              ]
+            },
+            {
+              "level": "MEDIUM",
+              "moves": 29,
+              "par": 29,
+              "resultMoves": 29,
+              "solvedBefore": 41,
+              "solvedAfter": 42,
+              "noHorizontalScroll": true,
+              "screenshots": [
+                "docs/screenshots/prod-2026-12-20/webkit/mobile-390-lobby-3-MEDIUM-playing.png",
+                "docs/screenshots/prod-2026-12-20/webkit/mobile-390-lobby-3-MEDIUM-result.png"
+              ]
+            }
+          ]
+        },
+        "localLevel": {
+          "ok": true,
+          "level": "BEGINNER",
+          "moves": 14,
+          "resultMoves": 14,
+          "noHorizontalScroll": true,
+          "screenshots": [
+            "docs/screenshots/prod-2026-12-20/webkit/mobile-390-local-playing.png",
+            "docs/screenshots/prod-2026-12-20/webkit/mobile-390-local-result.png"
+          ]
+        },
+        "logout": {
+          "ok": true,
+          "lobbySignedOut": true,
+          "screenshots": [
+            "docs/screenshots/prod-2026-12-20/webkit/mobile-390-05-game-signed-out.png",
+            "docs/screenshots/prod-2026-12-20/webkit/mobile-390-06-lobby-signed-out.png"
+          ]
+        }
+      },
+      "consoleErrors": [],
+      "failedRequests": [],
+      "abortedByNavigation": 18
+    }
+  ]
+}
