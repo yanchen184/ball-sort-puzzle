@@ -85,6 +85,18 @@ v2.0.3 的白屏沒有在 v2 程式上修；v2 的原始碼不在 repo。改用 
 
 找不到單一官方規則。[App Store 的 Ball Sort Puzzle](https://apps.apple.com/us/app/ball-sort-puzzle/id1494648714) 說明只能放到同色球上，且目標管要有空間；本專案相符，並可放到空管。
 
+2026-12-20 再對照同類作品的說明（[Microsoft Store Ball Sort Puzzle](https://apps.microsoft.com/detail/9nl07k33fksh)、[Ball Sort Master](https://apps.apple.com/hn/app/ball-sort-master/id1583721059?l=en-GB)、[SayGames Ball Sort Puzzle](https://say.games/en/puzzle/ball-sort-puzzle-color-sort)、[Puzzle Madness BallSort](https://puzzlemadness.co.uk/ballsort/medium)、[Ball Sorting In Tubes](https://apps.apple.com/ee/app/ball-sorting-in-tubes/id6447139347)）：
+
+| 規則 | 通行做法 | 本專案 | 結論 |
+|---|---|---|---|
+| 移動對象 | 點來源管拿最上面一顆，再點目標管 | 同（`game-rules` 合法移動） | 相符 |
+| 放置條件 | 頂端同色，或空管；目標管要有空間 | 同 | 相符 |
+| 容量 | 固定容量，益智型多為 4 顆 | 每管 4 顆、每色 4 顆 | 相符 |
+| 完成 | 每管只剩單一顏色 | 每管為空或 4 顆同色；每色剛好 4 顆，兩者等價 | 相符 |
+| 輔助 | 多數有復原、重來 | 有撤銷、提示、重玩本題（大廳模式） | 相符 |
+| 一次移動同色整段 | 部分作品（如 Ball Sorting In Tubes）一次移動頂端同色整段 | 一次只移一顆 | 差異，待尊上決定 |
+| 加一支空管 | 部分作品付費或看廣告加管 | 沒有 | 差異，待尊上決定 |
+
 | 版本 | 內容 | 狀態 |
 |---|---|---|
 | v1.11.0（main） | 八種難度、12 色 | 本機可玩到結算 |
@@ -155,5 +167,7 @@ npx -y @fission-ai/openspec@2.3.0 validate --specs --strict --no-interactive
 
 ## 待決
 
-1. 正式版要用 v1.11.0，還是修復 v2。
-2. 是否重新上線；私有 repo 能否使用 GitHub Pages 需先確認。
+1. ~~正式版要用 v1.11.0，還是修復 v2。~~ 已定：以 v1.11.0 為基礎修正，2026-12-08 起部署在 `https://ballsort.yanchen.app/`（Cloudflare Worker）。
+2. ~~是否重新上線。~~ 已上線，見上。
+3. 一次移動頂端同色整段（2026-12-20 規則對照）。建議：維持一次一顆。題庫參考步數、PLAY-M4 難度曲線與求解器都以一次一顆計算，改了要重建題庫與指標。
+4. 加一支空管的輔助（2026-12-20 規則對照）。建議：不加。每題已證明有解，且有提示與撤銷；加管會讓三星步數失去意義。
