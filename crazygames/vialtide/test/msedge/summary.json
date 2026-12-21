@@ -1,0 +1,12 @@
+{
+  "game": "vialtide",
+  "passed": 44,
+  "total": 44,
+  "initialDownload": {
+    "atMs": 1308,
+    "gameBytes": 279799,
+    "sdkBytes": 30101,
+    "gameRequests": 5
+  },
+  "failed": []
+}

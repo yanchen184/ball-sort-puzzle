@@ -23,7 +23,10 @@
     "deploy": "npm run build && cd server && npx wrangler@4.171.1 deploy",
     "bank:build": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-puzzle-bank.mjs",
     "bank:verify": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-puzzle-bank.mjs --verify",
-    "metrics": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/metrics.mjs"
+    "metrics": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/metrics.mjs",
+    "build:crazygames": "node scripts/build-crazygames.mjs",
+    "levels:build": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/crazygames/build-levels.mjs",
+    "levels:verify": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/crazygames/build-levels.mjs --verify"
   },
   "eslintConfig": {
     "extends": [
