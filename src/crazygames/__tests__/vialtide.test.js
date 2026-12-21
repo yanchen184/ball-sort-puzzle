@@ -207,3 +207,55 @@ describe('i18n', () => {
     expect(en('level', { n: 4 })).toBe('Level 4');
   });
 });
+
+describe('ocean scenes', () => {
+  const { SCENES, chapterOf, sceneIndexFor } = require('../scenes');
+
+  test('ten chapters of 20 levels each cover the 200-level campaign', () => {
+    expect(SCENES).toHaveLength(10);
+    expect(chapterOf(1)).toBe(1);
+    expect(chapterOf(20)).toBe(1);
+    expect(chapterOf(21)).toBe(2);
+    expect(chapterOf(200)).toBe(10);
+    expect(sceneIndexFor('campaign', 41, 0)).toBe(2);
+  });
+
+  test('daily mode picks a scene from the daily pool index', () => {
+    expect(sceneIndexFor('daily', 1, 13)).toBe(3);
+  });
+
+  test('every scene has an English and Chinese name', () => {
+    const en = makeT('en');
+    const zh = makeT('zh');
+    SCENES.forEach(({ id }) => {
+      expect(en(`scene_${id}`)).not.toBe(`scene_${id}`);
+      expect(zh(`scene_${id}`)).not.toBe(en(`scene_${id}`));
+    });
+  });
+});
+
+describe('pour feel', () => {
+  const { arcKeyframes, arcDuration } = require('../Board');
+  const { makeBurst, stepSparks } = require('../Fireworks');
+
+  test('pour arc rises above both vials and lands on the target', () => {
+    const frames = arcKeyframes({ x: 100, y: 200 }, { x: 300, y: 260 }, 40);
+    expect(frames).toHaveLength(3);
+    expect(frames[2].transform).toBe('translate3d(280px, 240px, 0)');
+    const apexY = Number(frames[1].transform.match(/, (-?[\d.]+)px, 0\)/)[1]) + 20;
+    expect(apexY).toBeLessThan(200);
+  });
+
+  test('arc duration is time based and capped', () => {
+    expect(arcDuration(0)).toBe(240);
+    expect(arcDuration(10000)).toBe(arcDuration(640));
+  });
+
+  test('fireworks advance by elapsed seconds, not frames', () => {
+    const burst = makeBurst(0, 0, 0, '#fff', () => 0.5);
+    const oneStep = stepSparks(burst, 0.02, 0.02);
+    const twoSteps = stepSparks(stepSparks(burst, 0.01, 0.01), 0.01, 0.02);
+    expect(oneStep[0].x).toBeCloseTo(twoSteps[0].x, 0);
+    expect(stepSparks(burst, 0.01, 5)).toHaveLength(0);
+  });
+});

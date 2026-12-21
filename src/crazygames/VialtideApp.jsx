@@ -8,6 +8,9 @@ import { makeT } from './i18n';
 import { createAudio } from './audio';
 import { createAdPacer } from './ads';
 import { THEME_STYLE } from './themes';
+import { SCENES, chapterOf, sceneIndexFor } from './scenes';
+import SceneBackdrop from './SceneBackdrop';
+import Fireworks from './Fireworks';
 import {
   startGame, tapTube, undo, canUndo, addUndos, addVial, showHint, moveCursor,
 } from './game';
@@ -198,6 +201,8 @@ export default function VialtideApp({ initialSave, today, streakGift }) {
   const style = THEME_STYLE[save.theme] || THEME_STYLE.tide;
   const cssVars = { '--bg': style.bg, '--glass': style.glass, '--rim': style.rim, '--accent': style.accent, '--text': style.text, '--panel': style.panel };
   const isDaily = mode.kind === 'daily';
+  const sceneIndex = sceneIndexFor(mode.kind, game.level.id, dailyIndex(today, data.daily.length));
+  const chapter = isDaily ? null : chapterOf(game.level.id);
   const best = isDaily ? null : save.best[game.level.id];
   const goalsReady = claimableGoals(save).length + (save.daily.date === today ? 0 : 1);
   const fresh = newThemes(save).length;
@@ -211,9 +216,15 @@ export default function VialtideApp({ initialSave, today, streakGift }) {
 
   return (
     <div className={`vt-app theme-${save.theme}`} style={cssVars} data-paused={adBusy ? 'true' : 'false'} data-testid="vialtide">
+      <SceneBackdrop index={sceneIndex} preloadNext={!isDaily} />
       <header className="vt-top">
         <div className="vt-title">
-          <h1 data-testid="level-title">{isDaily ? t('daily') : t('level', { n: game.level.id })}</h1>
+          <div className="vt-title-row">
+            <h1 data-testid="level-title">{isDaily ? t('daily') : t('level', { n: game.level.id })}</h1>
+            <span className="vt-chapter" data-testid="chapter">
+              {isDaily ? t(`scene_${SCENES[sceneIndex].id}`) : t('chapter', { n: chapter, name: t(`scene_${SCENES[sceneIndex].id}`) })}
+            </span>
+          </div>
           <span className="vt-sub" data-testid="moves">
             {t('moves', { n: game.moves })} · {t('par', { n: game.level.par })}{best !== undefined && best !== null ? ` · ${t('best', { n: best })}` : ''}
           </span>
@@ -274,6 +285,7 @@ export default function VialtideApp({ initialSave, today, streakGift }) {
         <span className="vt-keys">{t('keys')}</span>
       </footer>
 
+      {result && <Fireworks key={`fw-${game.level.id}-${result.moves}`} />}
       {result && (
         <div className="vt-scrim">
           <section className="vt-sheet vt-win" role="dialog" aria-modal="true" data-testid="win">
