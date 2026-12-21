@@ -1,18 +1,18 @@
 # Vialtide — CrazyGames package verification
 
-Run at: 2026-12-21T16:49:25.831Z
+Run at: 2026-12-21T22:56:24.336Z
 Browser: msedge
-Package: crazygames/vialtide/vialtide-crazygames.zip (6 files, 273 KB unpacked)
+Package: crazygames/vialtide/vialtide-crazygames.zip (16 files, 705 KB unpacked)
 Result: 44/44 passed
 
 - PASS zip has index.html at its root
-- PASS zip has at most 1500 files — 6 files
-- PASS zip unpacks to at most 250 MB — 273 KB
+- PASS zip has at most 1500 files — 16 files
+- PASS zip unpacks to at most 250 MB — 705 KB
 - PASS index.html uses relative asset paths only
 - PASS index.html loads the CrazyGames SDK v3
 - PASS SDK local mode: game loading start/stop
 - PASS new player reaches gameplay with zero clicks
-- PASS initial download within 20 MB — 273 KB game + 29 KB SDK in 5 requests
+- PASS initial download within 20 MB — 281 KB game + 29 KB SDK in 5 requests
 - PASS UI text is English only
 - PASS in-game tutorial shown on level 1
 - PASS rewarded: SDK reported adStarted
@@ -50,31 +50,25 @@ Result: 44/44 passed
 - PASS 390 phone: level 1 cleared by touch
 - PASS 390 phone: no page errors
 
-Initial download: 273 KB game + 29 KB SDK before first gameplay start
+Initial download: 281 KB game + 29 KB SDK before first gameplay start
 
 SDK events (desktop run):
-- 1.1s game loading start
-- 1.2s game loading stop
-- 1.3s gameplay start
-- 2.4s rewarded ad
-- 2.4s gameplay stop
-- 7.4s gameplay start
-- 10.1s happytime
-- 10.1s gameplay stop
-- 11.5s gameplay start
-- 14.1s happytime
-- 14.1s gameplay stop
-- 14.5s gameplay start
-- 17.4s happytime
-- 17.4s gameplay stop
-- 17.7s midgame ad
-- 22.7s gameplay start
-- 23.0s gameplay stop
-- 23.9s gameplay start
-- 24.2s gameplay stop
-- 25.4s gameplay start
-- 25.6s gameplay stop
-- 26.6s gameplay start
-- 27.2s game loading start
-- 27.2s game loading stop
-- 27.2s gameplay start
+- 0.5s game loading start
+- 0.5s game loading stop
+- 0.5s gameplay start
+- 1.1s rewarded ad
+- 1.1s gameplay stop
+- 6.1s gameplay start
+- 7.2s happytime
+- 7.2s gameplay stop
+- 8.0s gameplay start
+- 8.6s happytime
+- 8.6s gameplay stop
+- 9.9s midgame ad
+- 14.9s gameplay start
+- 15.0s gameplay stop
+- 16.4s gameplay start
+- 16.5s gameplay stop
+- 17.4s game loading start
+- 17.4s game loading stop
+- 17.4s gameplay start

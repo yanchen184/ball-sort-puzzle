@@ -5,7 +5,7 @@
 | 欄位 | 內容 |
 |---|---|
 | Game name | Vialtide |
-| Upload | `crazygames/vialtide/vialtide-crazygames.zip`（HTML5，index.html 在根目錄；6 個檔、解壓 0.3 MB；首次下載 272 KB 遊戲 + 29 KB SDK） |
+| Upload | `crazygames/vialtide/vialtide-crazygames.zip`（HTML5，index.html 在根目錄；16 個檔、解壓 0.72 MB；首次下載 471 KB 遊戲（含第 1 章場景與預載的第 2 章場景）+ 29 KB SDK；其餘章節場景進入該章才載入） |
 | Category | Puzzle |
 | Tags | `puzzle`, `sorting`, `logic`, `relaxing`, `brain`, `casual`, `daily`, `mobile` |
 | Orientation | Landscape（直向手機也可玩） |
