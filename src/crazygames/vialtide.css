@@ -16,6 +16,20 @@ body { overflow: hidden; background: #061723; }
 }
 .vt-title { display: flex; flex-direction: column; min-width: 0; }
 .vt-title h1 { margin: 0; font-size: 17px; line-height: 1.1; letter-spacing: -0.01em; }
+.vt-title-row { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.vt-chapter { font-size: 12px; font-weight: 600; opacity: 0.8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---- ocean scene ---- */
+.vt-scene { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.vt-scene-img { position: absolute; inset: 0; background-size: cover; background-position: center; }
+.vt-scene-img.is-in { animation: vt-scene-in 700ms ease-out both; }
+@keyframes vt-scene-in { from { opacity: 0; transform: scale(1.03); } }
+.vt-scene-shade {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 55%, rgba(4, 18, 30, 0.18), rgba(4, 18, 30, 0.55) 80%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.25), transparent 22%, transparent 80%, rgba(0, 0, 0, 0.3));
+}
+.vt-top, .vt-stage, .vt-bottom { position: relative; z-index: 1; }
 .vt-sub { font-size: 12px; opacity: 0.85; white-space: nowrap; }
 .vt-nav { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 
@@ -52,16 +66,45 @@ body { overflow: hidden; background: #061723; }
 .vt-tube {
   position: absolute; box-sizing: border-box; padding: 0; cursor: pointer;
   border: 2px solid var(--rim); border-top-width: 0; border-radius: 0 0 999px 999px;
-  background: linear-gradient(90deg, rgba(255,255,255,0.05), var(--glass) 30%, rgba(255,255,255,0.03) 70%, var(--glass));
-  transition: box-shadow 160ms ease-out, border-color 160ms ease-out, transform 160ms ease-out;
+  background:
+    linear-gradient(90deg, rgba(255,255,255,0.22) 0 7%, transparent 16% 74%, rgba(255,255,255,0.12) 84%, transparent 94%),
+    linear-gradient(180deg, rgba(255,255,255,0.08), var(--glass) 40%, rgba(120, 200, 230, 0.16));
+  box-shadow: inset 0 -10px 18px rgba(160, 230, 255, 0.12), 0 6px 14px rgba(0, 0, 0, 0.22);
+  backdrop-filter: blur(2px);
+  transform-origin: 50% 100%;
+  transition: box-shadow 160ms ease-out, border-color 160ms ease-out, transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .vt-tube::before {
-  content: ''; position: absolute; left: -5px; right: -5px; top: -2px; height: 5px;
-  border-radius: 3px; background: var(--rim);
+  content: ''; position: absolute; left: -5px; right: -5px; top: -3px; height: 6px;
+  border-radius: 4px; background: linear-gradient(180deg, rgba(255,255,255,0.75), var(--rim));
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
 }
-.vt-tube.is-selected { box-shadow: 0 0 0 3px var(--accent), 0 0 22px var(--accent); }
+.vt-tube.is-selected { transform: rotate(-6deg); box-shadow: 0 0 0 3px var(--accent), 0 0 22px var(--accent); }
 .vt-tube.is-done { border-color: #ffe27a; box-shadow: 0 0 18px rgba(255, 226, 122, 0.55); }
 .vt-tube.is-done::before { background: #ffe27a; }
+/* seal cap on a completed vial */
+.vt-cap {
+  position: absolute; left: -7px; right: -7px; top: -12px; height: 12px; z-index: 5; pointer-events: none;
+  border-radius: 6px 6px 3px 3px;
+  background: linear-gradient(180deg, #fff6c8, #ffd35a 55%, #c98d1e);
+  box-shadow: 0 0 0 1px rgba(120, 70, 0, 0.35), 0 0 14px rgba(255, 220, 110, 0.9);
+  animation: vt-cap-seal 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.vt-cap::after {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 260%; aspect-ratio: 1; border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0.2); opacity: 0;
+  background: radial-gradient(circle, rgba(255, 240, 170, 0.95), rgba(255, 220, 110, 0) 65%);
+  animation: vt-cap-flash 620ms ease-out 120ms both;
+}
+@keyframes vt-cap-seal {
+  0% { transform: translateY(-18px) scaleY(0.6); opacity: 0; }
+  60% { transform: translateY(2px) scaleY(1.08); opacity: 1; }
+  100% { transform: none; }
+}
+@keyframes vt-cap-flash {
+  0% { transform: translate(-50%, -50%) scale(0.2); opacity: 0.95; }
+  100% { transform: translate(-50%, -50%) scale(1.4); opacity: 0; }
+}
 .vt-tube.is-frozen {
   cursor: not-allowed; border-color: #bfe9ff;
   background: linear-gradient(180deg, rgba(220,245,255,0.55), rgba(160,215,245,0.4));
@@ -88,15 +131,21 @@ body { overflow: hidden; background: #061723; }
 
 .vt-orb {
   position: absolute; left: 0; top: 0; z-index: 2; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(circle at 34% 30%, rgba(255,255,255,0.85) 0 8%, transparent 26%), var(--orb);
-  box-shadow: inset -3px -4px 8px rgba(0,0,0,0.28), 0 2px 4px rgba(0,0,0,0.25);
+  /* tide pearl: specular, bounce light, nacre sheen, body shading */
+  background:
+    radial-gradient(circle at 33% 27%, rgba(255,255,255,0.95) 0 5%, rgba(255,255,255,0.4) 12%, transparent 26%),
+    radial-gradient(circle at 68% 80%, rgba(255,255,255,0.32), transparent 34%),
+    conic-gradient(from 200deg at 55% 55%, transparent 0 20%, rgba(255, 190, 240, 0.22) 32%, rgba(150, 255, 235, 0.2) 44%, transparent 58%),
+    radial-gradient(circle at 40% 35%, color-mix(in srgb, var(--orb) 62%, #fff) 0, var(--orb) 48%, color-mix(in srgb, var(--orb) 62%, #000) 100%);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.18), inset -2px -3px 6px rgba(0,0,0,0.25), 0 3px 6px rgba(0,0,0,0.3);
   transition: transform 210ms cubic-bezier(0.2, 0.8, 0.2, 1);
   will-change: transform;
   display: flex; align-items: center; justify-content: center;
 }
 .vt-orb.is-lifted { z-index: 4; transition-duration: 140ms; }
+.vt-orb.is-flying { z-index: 6; }
 .vt-glyph { width: 46%; height: 46%; fill: rgba(0, 0, 0, 0.32); }
-.theme-prism .vt-orb { background: radial-gradient(circle at 34% 30%, rgba(255,255,255,0.9) 0 8%, transparent 26%), conic-gradient(from 200deg, var(--orb), color-mix(in srgb, var(--orb) 70%, #fff), var(--orb)); }
+.theme-prism .vt-orb { background: radial-gradient(circle at 33% 27%, rgba(255,255,255,0.95) 0 5%, transparent 24%), conic-gradient(from 200deg, var(--orb), color-mix(in srgb, var(--orb) 60%, #fff), var(--orb), color-mix(in srgb, var(--orb) 75%, #b8f), var(--orb)); }
 .theme-abyss .vt-orb { box-shadow: inset -3px -4px 8px rgba(0,0,0,0.35), 0 0 10px color-mix(in srgb, var(--orb) 60%, transparent); }
 
 /* ---- bottom bar ---- */
@@ -124,6 +173,9 @@ body { overflow: hidden; background: #061723; }
   animation: vt-toast-in 220ms ease-out;
 }
 @keyframes vt-toast-in { from { opacity: 0; transform: translate(-50%, -6px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* ---- level-clear fireworks ---- */
+.vt-fireworks { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 21; pointer-events: none; }
 
 /* ---- sheets ---- */
 .vt-scrim {
@@ -192,6 +244,8 @@ body { overflow: hidden; background: #061723; }
 
 @media (prefers-reduced-motion: reduce) {
   .vt-orb, .vt-tube, .vt-bar-fill { transition-duration: 1ms; }
+  .vt-tube.is-selected { transform: none; }
+  .vt-cap, .vt-cap::after, .vt-scene-img.is-in { animation: none; }
   .vt-tube.is-hint-from, .vt-tube.is-coach { animation: none; box-shadow: 0 0 0 3px var(--accent); }
   .vt-sheet, .vt-scrim, .vt-toast { animation: none; }
 }

@@ -9,7 +9,7 @@ import { openCrazy } from '../tools/cg-harness.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '../..');
-const LEVEL = 50;
+const LEVEL = 70;
 const MOVES_PLAYED = 7;
 const level = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/crazygames/levels.json'), 'utf8')).levels[LEVEL - 1];
 const RAW = path.join(HERE, 'covers', 'raw');
@@ -30,6 +30,8 @@ for (const [name, width, height] of [['1920x1080', 1920, 1080], ['800x1200', 800
   }
   await page.click(`[data-testid="tube-${level.solution[MOVES_PLAYED][0]}"]`);
   await page.addStyleTag({ content: '.vt-top,.vt-bottom,.vt-toast,.vt-tube-num{visibility:hidden}' });
+  // The square cover's title band covers the bottom 30%, so the board is scaled into the top part.
+  if (width === height) await page.addStyleTag({ content: '.vt-board{transform:scale(.78) translateY(-14%);transform-origin:50% 50%}' });
   await page.waitForTimeout(500);
   await page.screenshot({ path: path.join(RAW, `${name}.png`) });
   await browser.close();

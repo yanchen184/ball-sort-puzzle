@@ -2,11 +2,12 @@
  * Synthesised sound effects on one WebAudio context. The context is suspended while muted
  * (CrazyGames muteAudio setting, ads, or the in-game toggle).
  */
+/** [frequency Hz, duration s, oscillator type (default sine)] */
 const NOTES = {
   pick: [[660, 0.06]],
   drop: [[440, 0.07]],
   bad: [[180, 0.09]],
-  vial: [[523, 0.08], [659, 0.08], [784, 0.12]],
+  vial: [[1760, 0.035, 'triangle'], [2637, 0.05, 'triangle'], [784, 0.1], [1175, 0.2]],
   win: [[523, 0.1], [659, 0.1], [784, 0.1], [1047, 0.22]],
   thaw: [[988, 0.05], [1319, 0.09]],
 };
@@ -40,10 +41,10 @@ export const createAudio = () => {
       const c = ensure();
       if (!c || muted) return;
       let t = c.currentTime;
-      (NOTES[name] || []).forEach(([freq, dur]) => {
+      (NOTES[name] || []).forEach(([freq, dur, type = 'sine']) => {
         const osc = c.createOscillator();
         const gain = c.createGain();
-        osc.type = 'sine';
+        osc.type = type;
         osc.frequency.value = freq;
         gain.gain.setValueAtTime(0.0001, t);
         gain.gain.exponentialRampToValueAtTime(0.18, t + 0.01);
