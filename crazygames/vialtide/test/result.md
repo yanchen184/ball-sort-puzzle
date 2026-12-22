@@ -1,13 +1,13 @@
 # Vialtide — CrazyGames package verification
 
-Run at: 2026-12-21T22:57:44.127Z
+Run at: 2026-12-22T07:14:13.812Z
 Browser: Playwright Chromium
-Package: crazygames/vialtide/vialtide-crazygames.zip (16 files, 705 KB unpacked)
+Package: crazygames/vialtide/vialtide-crazygames.zip (16 files, 618 KB unpacked)
 Result: 44/44 passed
 
 - PASS zip has index.html at its root
 - PASS zip has at most 1500 files — 16 files
-- PASS zip unpacks to at most 250 MB — 705 KB
+- PASS zip unpacks to at most 250 MB — 618 KB
 - PASS index.html uses relative asset paths only
 - PASS index.html loads the CrazyGames SDK v3
 - PASS SDK local mode: game loading start/stop
@@ -56,25 +56,23 @@ SDK events (desktop run):
 - 0.4s game loading start
 - 0.4s game loading stop
 - 0.4s gameplay start
-- 2.6s rewarded ad
-- 2.6s gameplay stop
-- 7.7s gameplay start
-- 8.9s happytime
-- 8.9s gameplay stop
-- 22.3s gameplay start
-- 23.9s happytime
-- 23.9s gameplay stop
-- 24.3s gameplay start
-- 26.7s happytime
-- 26.7s gameplay stop
-- 27.1s midgame ad
-- 32.1s gameplay start
-- 46.3s gameplay stop
-- 58.2s gameplay start
-- 58.3s gameplay stop
-- 59.4s gameplay start
-- 59.5s gameplay stop
-- 62.2s gameplay start
-- 62.4s game loading start
-- 62.4s game loading stop
-- 62.4s gameplay start
+- 2.3s rewarded ad
+- 2.3s gameplay stop
+- 7.3s gameplay start
+- 8.0s happytime
+- 8.0s gameplay stop
+- 18.7s gameplay start
+- 19.4s happytime
+- 19.5s gameplay stop
+- 19.9s gameplay start
+- 20.5s happytime
+- 20.5s gameplay stop
+- 20.9s midgame ad
+- 25.9s gameplay start
+- 35.7s gameplay stop
+- 46.2s gameplay start
+- 46.2s gameplay stop
+- 49.5s gameplay start
+- 49.7s game loading start
+- 49.7s game loading stop
+- 49.7s gameplay start

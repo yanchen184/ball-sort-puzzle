@@ -1,13 +1,13 @@
 # Vialtide — CrazyGames package verification
 
-Run at: 2026-12-21T22:56:24.336Z
+Run at: 2026-12-22T07:14:41.336Z
 Browser: msedge
-Package: crazygames/vialtide/vialtide-crazygames.zip (16 files, 705 KB unpacked)
+Package: crazygames/vialtide/vialtide-crazygames.zip (16 files, 618 KB unpacked)
 Result: 44/44 passed
 
 - PASS zip has index.html at its root
 - PASS zip has at most 1500 files — 16 files
-- PASS zip unpacks to at most 250 MB — 705 KB
+- PASS zip unpacks to at most 250 MB — 618 KB
 - PASS index.html uses relative asset paths only
 - PASS index.html loads the CrazyGames SDK v3
 - PASS SDK local mode: game loading start/stop
@@ -56,19 +56,19 @@ SDK events (desktop run):
 - 0.5s game loading start
 - 0.5s game loading stop
 - 0.5s gameplay start
-- 1.1s rewarded ad
-- 1.1s gameplay stop
-- 6.1s gameplay start
-- 7.2s happytime
-- 7.2s gameplay stop
-- 8.0s gameplay start
-- 8.6s happytime
-- 8.6s gameplay stop
-- 9.9s midgame ad
-- 14.9s gameplay start
-- 15.0s gameplay stop
-- 16.4s gameplay start
-- 16.5s gameplay stop
-- 17.4s game loading start
-- 17.4s game loading stop
-- 17.4s gameplay start
+- 1.0s rewarded ad
+- 1.0s gameplay stop
+- 6.0s gameplay start
+- 7.1s happytime
+- 7.1s gameplay stop
+- 7.8s gameplay start
+- 8.5s happytime
+- 8.5s gameplay stop
+- 9.7s midgame ad
+- 14.7s gameplay start
+- 14.8s gameplay stop
+- 16.2s gameplay start
+- 16.2s gameplay stop
+- 17.1s game loading start
+- 17.1s game loading stop
+- 17.1s gameplay start
