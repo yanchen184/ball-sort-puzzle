@@ -16,7 +16,7 @@
 
 ## Short description
 
-Pour shimmering tide pearls into matching vials across ten hand-painted ocean chapters. Thaw frozen vials, seal every vial and beat the target move count.
+Pour shimmering tide pearls into matching vials across ten hand-drawn ocean chapters. Thaw frozen vials, seal every vial and beat the target move count.
 
 ## Description
 
